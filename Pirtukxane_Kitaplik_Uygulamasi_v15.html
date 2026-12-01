@@ -1,0 +1,3230 @@
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pirtûkxane" />
+  <meta name="theme-color" content="#1e293b" />
+  <title>Pirtûkxaneya Mehemed Emînê Dêrikî — Kataloga Pirtûkxane û Arşîvê</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #efece4;
+      --primary: #1e293b;
+      --primary-light: #334155;
+      --accent: #8b261d;
+      --accent-hover: #6f1d16;
+      --accent-soft: #fdf2f0;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --border: #dcd6ca;
+      --success: #166534;
+      --success-bg: #dcfce7;
+      --warning: #9a3412;
+      --warning-bg: #ffedd5;
+      --info: #1e40af;
+      --info-bg: #dbeafe;
+      --radius: 10px;
+      --shadow: 0 2px 8px rgba(28, 25, 23, 0.06);
+      --shadow-lg: 0 10px 25px rgba(28, 25, 23, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 110px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #0f172a 100%);
+      color: #f8fafc;
+      padding: 20px 16px;
+      border-bottom: 4px solid var(--accent);
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-outline {
+      background-color: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover {
+      background-color: var(--surface-alt);
+    }
+
+    .btn-danger {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+    .btn-danger:hover {
+      background-color: #fecaca;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Stats Bar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 18px auto;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .stat-card.active {
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1 1 260px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 12px 9px 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .search-box input:focus, select:focus, textarea:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .filter-select {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--bg);
+      color: var(--text);
+      min-width: 145px;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .view-toggle button {
+      background: var(--bg);
+      border: none;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .view-toggle button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Books Grid */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .book-card-top {
+      display: flex;
+      gap: 12px;
+      padding: 14px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .book-thumb {
+      width: 68px;
+      height: 96px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      text-align: center;
+      padding: 4px;
+      font-weight: 600;
+    }
+
+    .book-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .book-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .shelf-badge {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      margin-bottom: 5px;
+    }
+
+    .book-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-author {
+      font-size: 0.86rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .book-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .book-card-footer {
+      padding: 9px 14px;
+      background: #faf9f6;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-shelf {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-loan {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .badge-other {
+      background: var(--info-bg);
+      color: var(--info);
+    }
+
+    /* Table View */
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    th {
+      background: var(--primary);
+      color: #fff;
+      text-align: left;
+      padding: 11px 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: #faf8f5;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px 12px 90px 12px;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 720px;
+      max-height: calc(100vh - 110px);
+      margin-top: auto;
+      margin-bottom: auto;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 15px 20px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 1.12rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1.5rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .loan-box {
+      grid-column: 1 / -1;
+      background: var(--warning-bg);
+      border: 1px solid #fed7aa;
+      border-radius: 8px;
+      padding: 12px;
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .loan-box.visible {
+      display: grid;
+    }
+
+    .photo-upload-box {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: var(--bg);
+      text-align: center;
+    }
+
+    .photo-preview {
+      max-height: 130px;
+      max-width: 100%;
+      border-radius: 6px;
+      margin-top: 8px;
+      display: none;
+      object-fit: contain;
+    }
+
+    /* Detail View */
+    .detail-images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .detail-img-card {
+      flex: 1 1 200px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .detail-img-card img {
+      max-height: 240px;
+      max-width: 100%;
+      border-radius: 6px;
+      cursor: zoom-in;
+    }
+
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .detail-table th {
+      background: var(--surface-alt);
+      color: var(--primary);
+      width: 34%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .detail-table td {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.22s ease;
+      z-index: 2000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Barcode Scanner & ISBN Bar */
+    .isbn-bar {
+      grid-column: 1 / -1;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .isbn-bar input {
+      flex: 1 1 150px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    #scannerBox {
+      grid-column: 1 / -1;
+      display: none;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      color: #fff;
+    }
+
+    #reader {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .loan-box {
+        grid-template-columns: 1fr;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container header-top">
+    <div class="brand">
+      <h1>📚 Pirtûkxaneya Mehemed Emînê Dêrikî</h1>
+      <p id="brandSubtitle">Kataloga Pirtûkxaneya Kesane, Weşanên Herêmî yên Bêbarkod û Destnivîsan</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" id="btnScanBarcode" onclick="openFormModal(null, true)">📷 Barkod Bixwîne</button>
+      <button class="btn btn-primary" id="btnAddBook" onclick="openFormModal()">+ Berhemeke Nû</button>
+      <button class="btn btn-secondary" id="btnShelfSettings" onclick="openShelfSettingsModal()">🗄️ Mîhengên Refan</button>
+      <button class="btn btn-secondary" id="apiSettingsHeaderBtn" onclick="openApiSettingsModal()">🔑 Mîhenga API</button>
+      <button class="btn btn-secondary" id="btnExportCsv" onclick="exportCSV()">📊 Excel Daxîne (.csv)</button>
+      <button class="btn btn-secondary" id="btnBackup" onclick="openBackupModal()">💾 Paşvekişandin</button>
+      <button class="btn btn-secondary" id="btnLangSwitch" onclick="toggleUiLanguage()" title="Zimanê rûkarê biguherîne / Arayüz dilini değiştir">🌐 TR</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Kartên Statîstîkan -->
+  <section class="stats-grid">
+    <div class="stat-card active" id="stat-all" onclick="quickFilter('ALL')">
+      <div class="stat-label" id="lblStatAll">Hemû Berhem</div>
+      <div class="stat-value" id="count-all">0</div>
+    </div>
+    <div class="stat-card" id="stat-shelf" onclick="quickFilter('Rafta')">
+      <div class="stat-label" id="lblStatShelf">Li Ser Refê</div>
+      <div class="stat-value" id="count-shelf" style="color: var(--success);">0</div>
+    </div>
+    <div class="stat-card" id="stat-loan" onclick="quickFilter('Ödünçte')">
+      <div class="stat-label" id="lblStatLoan">Bi Deyn Dayî</div>
+      <div class="stat-value" id="count-loan" style="color: var(--warning);">0</div>
+    </div>
+    <div class="stat-card" id="stat-rare" onclick="quickFilter('RARE')">
+      <div class="stat-label" id="lblStatRare">Destnivîs / Herêmî</div>
+      <div class="stat-value" id="count-rare" style="color: var(--accent);">0</div>
+    </div>
+  </section>
+
+  <!-- Darika Lêgerîn û Parzûnkirinê -->
+  <section class="toolbar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Navê berhemê, nivîskar, jimara refê, weşanxane an têbînî bigere (ê, î, û, ş, ğ)..." oninput="renderBooks()" />
+    </div>
+
+    <select id="shelfFilter" class="filter-select" onchange="renderBooks()">
+      <option value="">Hemû Ref</option>
+    </select>
+
+    <select id="typeFilter" class="filter-select" onchange="renderBooks()">
+      <option value="" id="optTypeAll">Hemû Cureyên Berheman</option>
+      <option value="Matbu Kitap" id="optTypePrint">Pirtûka Çapkirî</option>
+      <option value="Yerel Yayın (Barkodsuz)" id="optTypeLocal">Weşana Herêmî (Bêbarkod)</option>
+      <option value="El Yazması / Nadir Eser" id="optTypeManuscript">Destnivîs / Berhema Nadir</option>
+      <option value="Süreli Yayın / Dergi" id="optTypePeriodical">Kovar / Weşana Demî</option>
+      <option value="Tez / Akademik Metin" id="optTypeThesis">Tez / Nivîsa Akademîk</option>
+    </select>
+
+    <select id="langFilter" class="filter-select" onchange="renderBooks()">
+      <option value="" id="optLangAll">Hemû Ziman</option>
+      <option value="Kurmancî">Kurmancî</option>
+      <option value="Soranî">Soranî</option>
+      <option value="Türkçe" id="optLangTr">Tirkî (Türkçe)</option>
+      <option value="Azerîce" id="optLangAz">Azerî (Azerîce)</option>
+      <option value="Osmanlıca" id="optLangOta">Osmanî</option>
+      <option value="Arapça" id="optLangAr">Erebî</option>
+      <option value="Farsça" id="optLangFa">Farisî</option>
+      <option value="Çok Dilli / Diğer" id="optLangOther">Pirzimanî / Yê Din</option>
+    </select>
+
+    <select id="sortSelect" class="filter-select" onchange="renderBooks()">
+      <option value="shelf" id="optSortShelf">Rêz bike: Jimara Refê</option>
+      <option value="title" id="optSortTitle">Rêz bike: Navê Berhemê (A-Z)</option>
+      <option value="author" id="optSortAuthor">Rêz bike: Nivîskar (A-Z)</option>
+      <option value="year" id="optSortYear">Rêz bike: Sala Çapê</option>
+      <option value="newest" id="optSortNewest">Rêz bike: Yên Dawî</option>
+    </select>
+
+    <div class="view-toggle">
+      <button id="btnGridView" class="active" onclick="setView('grid')">Kart</button>
+      <button id="btnTableView" onclick="setView('table')">Lîste</button>
+    </div>
+  </section>
+
+  <!-- Qada Lîsteya Pirtûkan -->
+  <section id="booksContainer"></section>
+</main>
+
+<!-- Modala Lêzêdekirin / Sererastkirina Berhemê -->
+<div class="modal-backdrop" id="formModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="formModalTitle">Tomarkirina Berhema Nû</h2>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="submit" form="bookForm" class="btn btn-primary btn-sm" id="btnTopSave">✓ Tomar Bike</button>
+        <button type="button" class="close-btn" onclick="closeModal('formModal')">&times;</button>
+      </div>
+    </div>
+    <form id="bookForm" onsubmit="saveBook(event)" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+      <div class="modal-body" style="padding-bottom: 36px;">
+        <input type="hidden" id="bookId" />
+        <div class="form-grid">
+          <div class="isbn-bar">
+            <input type="text" id="isbnQuickInput" inputmode="numeric" placeholder="Jimara Barkodê / ISBN (Mînak: 9789944360623)" />
+            <button type="button" class="btn btn-primary btn-sm" id="btnCamScan" onclick="startBarcodeScanner()">📷 Bi Kamerayê Bixwîne</button>
+            <button type="button" class="btn btn-outline btn-sm" id="fetchIsbnBtn" onclick="fetchBookByISBN()">🔍 Agahiyan Bîne</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnKitapyurdu" onclick="searchISBNOnKitapyurdu()">📕 Li Kitapyurdu Bibîne</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnGoogleSearch" onclick="searchISBNOnWeb()">🌐 Li Google Bigere</button>
+          </div>
+
+          <div id="scannerBox">
+            <div id="reader"></div>
+            <p id="scannerHintText" style="font-size:0.8rem; color:#cbd5e1; margin:8px 0;">Barkoda li pişta pirtûkê bîne ber çarçoveyê yan rasterast wêneyê barkodê bikişîne:</p>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;" id="lblSnapBarcode">
+                📸 Wêneyê Barkodê Bikişîne
+                <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="scanBarcodeFromFile(event)" />
+              </label>
+              <button type="button" class="btn btn-danger btn-sm" id="btnCloseCam" onclick="stopBarcodeScanner()">Kamerayê Bigire</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="shelfSelect" id="lblFormShelfSelect">Refa ku Lê ye</label>
+            <select id="shelfSelect" onchange="onShelfSelectChange()">
+              <option value="">Refekê Hilbijêre</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="shelfNo" id="lblFormShelfNo">Jimara Envanter / Rêza Refê *</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="shelfNo" placeholder="Mînak: R1-001" required style="flex:1;" />
+              <button type="button" class="btn btn-outline btn-sm" id="btnGenSeq" title="Li gorî refa hilbijartî jimara rêzê çêbike" onclick="generateNextShelfNo()">↻</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="bookType" id="lblFormBookType">Cureyê Berhemê</label>
+            <select id="bookType">
+              <option value="Matbu Kitap" id="fOptTypePrint">Pirtûka Çapkirî</option>
+              <option value="Yerel Yayın (Barkodsuz)" id="fOptTypeLocal">Weşana Herêmî (Bêbarkod)</option>
+              <option value="El Yazması / Nadir Eser" id="fOptTypeManuscript">Destnivîs / Berhema Nadir</option>
+              <option value="Süreli Yayın / Dergi" id="fOptTypePeriodical">Kovar / Weşana Demî</option>
+              <option value="Tez / Akademik Metin" id="fOptTypeThesis">Tez / Nivîsa Akademîk</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="title" id="lblFormTitle">Navê Berhemê *</label>
+            <input type="text" id="title" placeholder="Mînak: Mem û Zîn / Adet û Rusûmatnameê Tewayifê Ekradîye" required />
+          </div>
+
+          <div class="form-group">
+            <label for="author" id="lblFormAuthor">Nivîskar / Muelîf *</label>
+            <input type="text" id="author" placeholder="Mînak: Ehmedê Xanî" required />
+          </div>
+
+          <div class="form-group">
+            <label for="editor" id="lblFormEditor">Wergêr / Amadekar / Mustensîx</label>
+            <input type="text" id="editor" placeholder="Heke hebe wergêr an amadekar" />
+          </div>
+
+          <div class="form-group">
+            <label for="publisher" id="lblFormPublisher">Weşanxane / Çapxane</label>
+            <input type="text" id="publisher" placeholder="Mînak: Nûbihar / Avesta / Çapa Taybet" />
+          </div>
+
+          <div class="form-group">
+            <label for="pubPlaceYear" id="lblFormPubYear">Cih û Sala Çapê</label>
+            <input type="text" id="pubPlaceYear" placeholder="Mînak: Stenbol, 2010 an H. 1315" />
+          </div>
+
+          <div class="form-group">
+            <label for="language" id="lblFormLanguage">Zimanê Berhemê</label>
+            <select id="language">
+              <option value="Kurmancî">Kurmancî</option>
+              <option value="Soranî">Soranî</option>
+              <option value="Türkçe" id="fOptLangTr">Tirkî (Türkçe)</option>
+              <option value="Azerîce" id="fOptLangAz">Azerî (Azerîce)</option>
+              <option value="Osmanlıca" id="fOptLangOta">Osmanî</option>
+              <option value="Arapça" id="fOptLangAr">Erebî</option>
+              <option value="Farsça" id="fOptLangFa">Farisî</option>
+              <option value="Çok Dilli / Diğer" id="fOptLangOther">Pirzimanî / Yê Din</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pages" id="lblFormPages">Hejmara Rûpelan / Cild</label>
+            <input type="text" id="pages" placeholder="Mînak: 344 r. / 2 Cild" />
+          </div>
+
+          <div class="form-group">
+            <label for="isbn" id="lblFormIsbn">ISBN / Barkod (Heke bêbarkod be vala bihêle)</label>
+            <input type="text" id="isbn" placeholder="Vebijarkî" />
+          </div>
+
+          <div class="form-group">
+            <label for="status" id="lblFormStatus">Rewşa Niha</label>
+            <select id="status" onchange="toggleLoanBox()">
+              <option value="Rafta" id="fOptStatusShelf">Li Ser Refê</option>
+              <option value="Ödünçte" id="fOptStatusLoan">Bi Deyn Dayî</option>
+              <option value="Bakımda / Kayıp" id="fOptStatusOther">Di Lênêrînê de / Wenda</option>
+            </select>
+          </div>
+
+          <!-- Qutiya Agahiyên Deyndayînê -->
+          <div class="loan-box" id="loanBox">
+            <div class="form-group">
+              <label for="borrower" id="lblFormBorrower">Kesê Deyn Girtiye</label>
+              <input type="text" id="borrower" placeholder="Nav û Paşnav" />
+            </div>
+            <div class="form-group">
+              <label for="loanDate" id="lblFormLoanDate">Dîroka Dayînê</label>
+              <input type="date" id="loanDate" />
+            </div>
+            <div class="form-group">
+              <label for="returnDate" id="lblFormReturnDate">Dîroka Vegerandinê</label>
+              <input type="date" id="returnDate" />
+            </div>
+          </div>
+
+          <!-- Qadên Barkirina Wêneyan -->
+          <div class="form-group">
+            <label id="lblFormCoverPhoto">Wêneyê Bergê (Kamera yan Galerî)</label>
+            <div class="photo-upload-box">
+              <input type="file" id="coverInput" accept="image/*" onchange="handleImageUpload(event, 'cover')" />
+              <img id="coverPreview" class="photo-preview" alt="Pêşdîtina Bergê" />
+              <div style="margin-top:6px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-outline" id="ocrCoverBtn" style="display:none;" onclick="runOCR('cover')">📝 Nivîsa Bergê Bixwîne</button>
+                <button type="button" class="btn btn-sm btn-outline" id="clearCoverBtn" style="display:none;" onclick="clearImage('cover')">Rake</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label id="lblFormColophonPhoto">Wêneyê Kunyeyê / Rûpela Pêşîn</label>
+            <div class="photo-upload-box">
+              <input type="file" id="colophonInput" accept="image/*" onchange="handleImageUpload(event, 'colophon')" />
+              <img id="colophonPreview" class="photo-preview" alt="Pêşdîtina Kunyeyê" />
+              <div style="margin-top:6px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm btn-outline" id="ocrColophonBtn" style="display:none;" onclick="runOCR('colophon')">📝 Nivîsa Kunyeyê Bixwîne</button>
+                <button type="button" class="btn btn-sm btn-outline" id="clearColophonBtn" style="display:none;" onclick="clearImage('colophon')">Rake</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label for="notes" id="lblFormNotes">Têbîniyên Arşîv / Envanterê (Ex-Libris, rewşa fîzîkî, mijar)</label>
+            <textarea id="notes" rows="3" placeholder="Rewşa fîzîkî ya berhemê, agahiya mohrê yan têbîniyên naverokê..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="btnFormCancel" onclick="closeModal('formModal')">Betal Bike</button>
+        <button type="submit" class="btn btn-primary" id="btnFormSave">Tomar Bike</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modala Hûrgiliyên Berhemê -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="detailModalTitle">Kunyeya Berhemê</h2>
+      <button class="close-btn" onclick="closeModal('detailModal')">&times;</button>
+    </div>
+    <div class="modal-body" id="detailModalBody"></div>
+    <div class="modal-footer" id="detailModalFooter"></div>
+  </div>
+</div>
+
+<!-- Modala Mîhengên Refan -->
+<div class="modal-backdrop" id="shelfSettingsModal">
+  <div class="modal" style="max-width: 540px;">
+    <div class="modal-header">
+      <h2 id="shelfModalTitle">🗄️ Mîhengên Hejmar û Navên Refan</h2>
+      <button class="close-btn" onclick="closeModal('shelfSettingsModal')">&times;</button>
+    </div>
+    <form onsubmit="saveShelfSettings(event)" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="totalShelvesInput" id="lblTotalShelves">Hejmara Giştî ya Refan *</label>
+            <input type="number" id="totalShelvesInput" min="1" max="200" value="6" required />
+          </div>
+
+          <div class="form-group">
+            <label for="shelfPrefixInput" id="lblShelfPrefix">Pêşgira Jimara Refê</label>
+            <input type="text" id="shelfPrefixInput" maxlength="10" placeholder="Mînak: R yan REF-" value="R" />
+          </div>
+
+          <div class="form-group">
+            <label for="startShelfNumInput" id="lblStartShelfNum">Jimara Destpêkê ya Refê</label>
+            <input type="number" id="startShelfNumInput" min="1" max="999" value="1" required />
+          </div>
+
+          <div class="form-group">
+            <label for="padDigitsInput" id="lblPadDigits">Hejmara Pêlikên Rêzê</label>
+            <select id="padDigitsInput">
+              <option value="2" id="optPad2">2 Pêlik (Mînak: R1-01)</option>
+              <option value="3" selected id="optPad3">3 Pêlik (Mînak: R1-001)</option>
+              <option value="4" id="optPad4">4 Pêlik (Mînak: R1-0001)</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="shelfLabelsInput" id="lblShelfLabels">Navên Taybet ên Refan / Kategorî (Vebijarkî — Her rêzek refek e)</label>
+            <textarea id="shelfLabelsInput" rows="4" placeholder="Mînak:&#10;1: Klasîkên Kurdî&#10;2: Folklor û Tarîx&#10;3: Edebiyata Nûjen&#10;(Heke vala bihêlin dê bixweber wekî Ref 1, Ref 2... xuya bibe)"></textarea>
+          </div>
+        </div>
+        <div style="margin-top:12px; padding:10px 12px; background:var(--surface-alt); border-radius:8px; font-size:0.83rem; color:var(--text-muted);">
+          <strong id="lblPreviewTitle">Mînaka Derketinê:</strong> <span id="shelfPreviewExample" style="font-weight:700; color:var(--primary);">R1-001, R1-002...</span>
+        </div>
+        <p id="shelfPersistNote" style="margin-top:8px; font-size:0.78rem; color:var(--success);">
+          ✓ Mîhengên refan hem di bîra navxweyî ya sepanê (IndexedDB) de hem jî di pelê paşvekişandinê (.json) de tên parastin.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="btnShelfCancel" onclick="closeModal('shelfSettingsModal')">Betal Bike</button>
+        <button type="submit" class="btn btn-primary" id="btnShelfSave">Mîhengan Tomar Bike</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modala Mîhenga Google Books API -->
+<div class="modal-backdrop" id="apiSettingsModal">
+  <div class="modal" style="max-width: 540px;">
+    <div class="modal-header">
+      <h2 id="apiModalTitle">🔑 Mîhenga Mifteya Google Books API</h2>
+      <button class="close-btn" onclick="closeModal('apiSettingsModal')">&times;</button>
+    </div>
+    <form onsubmit="saveApiSettings(event)" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+      <div class="modal-body">
+        <p id="apiModalDesc" style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+          Dema hûn mifteya xwe ya kesane ya ku ji Google Cloud bêpere tê girtin li vir tomar bikin, bêyî ku rastî <strong>sînorê lêgerîna rojane</strong> bên hûn dikarin rojane heta 1.000 pirtûkan bixweber bînin.
+        </p>
+        <div class="form-group full" style="margin-bottom:12px;">
+          <label for="googleApiKeyInput" id="lblApiKeyInput">Mifteya Google Books API (Bi AIzaSy... dest pê dike)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="googleApiKeyInput" placeholder="Mînak: AIzaSyD-xxxxxxxxxxxxxxxxxxxx" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="flex:1; font-family:monospace;" />
+            <button type="button" class="btn btn-outline btn-sm" id="btnApiClear" onclick="clearGoogleApiKey()">Paqij Bike</button>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 12px; background:var(--surface-alt); border-radius:8px;">
+          <span id="apiStatusText" style="font-size:0.83rem; color:var(--text-muted);">Rewş: Mifte nehatiye nivîsandin</span>
+          <button type="button" class="btn btn-outline btn-sm" id="testApiBtn" onclick="testGoogleApiKey()">🧪 Mifteyê Biceribîne</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="btnApiCancel" onclick="closeModal('apiSettingsModal')">Betal Bike</button>
+        <button type="submit" class="btn btn-primary" id="btnApiSave">Mifteyê Tomar Bike</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modala Paşvekişandin û Veguhestina Excelê -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="backupModalTitle">Paşvekişandina Daneyan û Veguhestina Excelê</h2>
+      <button class="close-btn" onclick="closeModal('backupModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div style="padding:14px; border:1px solid var(--border); border-radius:8px; background:var(--bg);">
+          <h3 id="backupCsvTitle" style="font-size:0.98rem; margin-bottom:6px;">1. Wekî Tabloya Excel Daxîne / Bar Bike (.CSV)</h3>
+          <p id="backupCsvDesc" style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+            Bêyî ku tîpên Kurdî û Tirkî (ê, î, û, ş, ğ, ı) xera bibin lîsteyê ji bo Microsoft Excel daxîne yan lîsteya ku we di Excelê de amade kiriye bar dike nav sepanê.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btnBackupExportCsv" onclick="exportCSV()">📥 Lîsteya Excel Daxîne (.csv)</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;" id="lblBackupImportCsv">
+              📤 Ji Excelê Bar Bike (.csv)
+              <input type="file" accept=".csv" style="display:none;" onchange="importCSV(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div style="padding:14px; border:1px solid var(--border); border-radius:8px; background:var(--bg);">
+          <h3 id="backupJsonTitle" style="font-size:0.98rem; margin-bottom:6px;">2. Paşvekişandina Giştî (Wêne û Mîhengên Refan tê de — .JSON)</h3>
+          <p id="backupJsonDesc" style="font-size:0.84rem; color:var(--text-muted); margin-bottom:10px;">
+            Hemû daneyên we tevî wêneyên berg û kunyeyê û mîhengên refan di pelekî de tomar dike. Dema hûn derbasî guhertoyeke nû bibin vê pelê bi kar bînin.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btnBackupExportJson" onclick="exportJSON()">💾 Paşvekişandina Giştî Daxîne (.json)</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;" id="lblBackupImportJson">
+              ♻️ Ji Paşvekişandinê Vegerîne (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div style="padding:14px; border:1px solid #fecaca; border-radius:8px; background:#fef2f2;">
+          <h3 id="backupResetTitle" style="font-size:0.95rem; color:#991b1b; margin-bottom:4px;">Paqijkirina Danegehê</h3>
+          <p id="backupResetDesc" style="font-size:0.82rem; color:#7f1d1d; margin-bottom:8px;">
+            Tomarên mînak yan hemû daneyên pirtûkxaneyê ji cîhazê bi temamî jê dibe.
+          </p>
+          <button class="btn btn-danger btn-sm" id="btnClearAll" onclick="clearAllBooks()">Hemû Tomaran Jê Bibe</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btnBackupClose" onclick="closeModal('backupModal')">Bigire</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // --- Veavakirina IndexedDB (Parastina pirtûk, wêne û mîhengên refan di navbera guhertoyan de) ---
+  const DB_NAME = "DerikiPirtukxaneDB";
+  const DB_VERSION = 2;
+  const STORE_NAME = "books";
+  const SETTINGS_STORE = "settings";
+
+  let db = null;
+  let allBooks = [];
+  let currentView = "grid";
+  let quickFilterMode = "ALL";
+  let tempCoverBase64 = "";
+  let tempColophonBase64 = "";
+  let currentUiLang = localStorage.getItem("deriki_ui_lang") || "ku";
+  let cachedShelfConfig = null;
+  let cachedGoogleApiKey = (localStorage.getItem("deriki_google_books_api_key") || "").trim();
+
+  // --- Ferhenga Zimanê Rûkarê (Kurmancî & Türkçe) ---
+  const I18N = {
+    ku: {
+      brandSubtitle: "Kataloga Pirtûkxaneya Kesane, Weşanên Herêmî yên Bêbarkod û Destnivîsan",
+      btnScanBarcode: "📷 Barkod Bixwîne",
+      btnAddBook: "+ Berhemeke Nû",
+      btnShelfSettings: "🗄️ Mîhengên Refan",
+      btnApiIdle: "🔑 Mîhenga API",
+      btnApiActive: "🔑 API Çalak ✓",
+      btnExportCsv: "📊 Excel Daxîne (.csv)",
+      btnBackup: "💾 Paşvekişandin",
+      btnLangSwitch: "🌐 TR",
+      statAll: "Hemû Berhem",
+      statShelf: "Li Ser Refê",
+      statLoan: "Bi Deyn Dayî",
+      statRare: "Destnivîs / Herêmî",
+      searchPlaceholder: "Navê berhemê, nivîskar, jimara refê, weşanxane an têbînî bigere (ê, î, û, ş, ğ)...",
+      allShelves: "Hemû Ref",
+      shelfWord: "Ref",
+      selectShelfDefault: "— Refekê Hilbijêre (Nivîsandina Azad) —",
+      typeAll: "Hemû Cureyên Berheman",
+      typePrint: "Pirtûka Çapkirî",
+      typeLocal: "Weşana Herêmî (Bêbarkod)",
+      typeManuscript: "Destnivîs / Berhema Nadir",
+      typePeriodical: "Kovar / Weşana Demî",
+      typeThesis: "Tez / Nivîsa Akademîk",
+      langAll: "Hemû Ziman",
+      langTr: "Tirkî (Türkçe)",
+      langAz: "Azerî (Azerîce)",
+      langOta: "Osmanî",
+      langAr: "Erebî",
+      langFa: "Farisî",
+      langOther: "Pirzimanî / Yê Din",
+      sortShelf: "Rêz bike: Jimara Refê",
+      sortTitle: "Rêz bike: Navê Berhemê (A-Z)",
+      sortAuthor: "Rêz bike: Nivîskar (A-Z)",
+      sortYear: "Rêz bike: Sala Çapê",
+      sortNewest: "Rêz bike: Yên Dawî",
+      viewGrid: "Kart",
+      viewTable: "Lîste",
+      emptyTitle: "Tu berhem nehat dîtin",
+      emptyDesc: "Hûn dikarin pîvanên lêgerînê biguherînin yan berhemeke nû tomar bikin.",
+      noShelf: "Jimara Refê Tuneye",
+      noPublisher: "Weşanxane nehatiye diyarkirin",
+      btnEdit: "Sererast Bike",
+      btnDetail: "Kunye",
+      btnDelete: "Jê Bibe",
+      btnClose: "Bigire",
+      btnCancel: "Betal Bike",
+      btnSave: "Tomar Bike",
+      btnTopSave: "✓ Tomar Bike",
+      badgeShelf: "● Li Ser Refê",
+      badgeLoan: "⏳ Bi Deyn Dayî",
+      thShelf: "Ref / Envanter",
+      thTitle: "Navê Berhemê",
+      thAuthor: "Nivîskar",
+      thTypeLang: "Cure û Ziman",
+      thPubYear: "Weşanxane / Sal",
+      thStatus: "Rewş",
+      thAction: "Kar",
+      formNewTitle: "Tomarkirina Berhema Nû",
+      formEditTitle: "Sererastkirina Tomara Berhemê",
+      isbnPlaceholder: "Jimara Barkodê / ISBN (Mînak: 9789944360623)",
+      btnCamScan: "📷 Bi Kamerayê Bixwîne",
+      btnFetchIsbn: "🔍 Agahiyan Bîne",
+      btnFetchingIsbn: "⏳ Tê gerîn...",
+      btnKitapyurdu: "📕 Li Kitapyurdu Bibîne",
+      btnGoogleSearch: "🌐 Li Google Bigere",
+      scannerHint: "Barkoda li pişta pirtûkê bîne ber çarçoveyê yan rasterast wêneyê barkodê bikişîne:",
+      lblSnapBarcode: "📸 Wêneyê Barkodê Bikişîne",
+      btnCloseCam: "Kamerayê Bigire",
+      lblFormShelfSelect: "Refa ku Lê ye",
+      lblFormShelfNo: "Jimara Envanter / Rêza Refê *",
+      lblFormBookType: "Cureyê Berhemê",
+      lblFormTitle: "Navê Berhemê *",
+      lblFormAuthor: "Nivîskar / Muelîf *",
+      lblFormEditor: "Wergêr / Amadekar / Mustensîx",
+      lblFormPublisher: "Weşanxane / Çapxane",
+      lblFormPubYear: "Cih û Sala Çapê",
+      lblFormLanguage: "Zimanê Berhemê",
+      lblFormPages: "Hejmara Rûpelan / Cild",
+      lblFormIsbn: "ISBN / Barkod (Heke bêbarkod be vala bihêle)",
+      lblFormStatus: "Rewşa Niha",
+      statusShelf: "Li Ser Refê",
+      statusLoan: "Bi Deyn Dayî",
+      statusOther: "Di Lênêrînê de / Wenda",
+      lblFormBorrower: "Kesê Deyn Girtiye",
+      lblFormLoanDate: "Dîroka Dayînê",
+      lblFormReturnDate: "Dîroka Vegerandinê",
+      lblFormCoverPhoto: "Wêneyê Bergê (Kamera yan Galerî)",
+      lblFormColophonPhoto: "Wêneyê Kunyeyê / Rûpela Pêşîn",
+      btnOcrCover: "📝 Nivîsa Bergê Bixwîne",
+      btnOcrColophon: "📝 Nivîsa Kunyeyê Bixwîne",
+      btnClearImg: "Rake",
+      lblFormNotes: "Têbîniyên Arşîv / Envanterê (Ex-Libris, rewşa fîzîkî, mijar)",
+      detailCoverTitle: "Wêneyê Bergê",
+      detailColophonTitle: "Wêneyê Kunyeyê / Rûpela Pêşîn",
+      detailLoanRow: "Hûrgiliyên Deyndayînê",
+      detailLoanGiven: "Dayîn",
+      detailLoanReturn: "Vegerandin",
+      detailUnbarcoded: "Bêbarkod / Çapa Herêmî",
+      detailNotesRow: "Têbîniyên Arşîvê",
+      shelfModalTitle: "🗄️ Mîhengên Hejmar û Navên Refan",
+      lblTotalShelves: "Hejmara Giştî ya Refan *",
+      lblShelfPrefix: "Pêşgira Jimara Refê",
+      lblStartShelfNum: "Jimara Destpêkê ya Refê",
+      lblPadDigits: "Hejmara Pêlikên Rêzê",
+      optPad2: "2 Pêlik (Mînak: R1-01)",
+      optPad3: "3 Pêlik (Mînak: R1-001)",
+      optPad4: "4 Pêlik (Mînak: R1-0001)",
+      lblShelfLabels: "Navên Taybet ên Refan / Kategorî (Vebijarkî — Her rêzek refek e)",
+      lblPreviewTitle: "Mînaka Derketinê:",
+      shelfPersistNote: "✓ Mîhengên refan hem di bîra navxweyî ya sepanê (IndexedDB) de hem jî di pelê paşvekişandinê (.json) de tên parastin.",
+      btnShelfSave: "Mîhengan Tomar Bike",
+      apiModalTitle: "🔑 Mîhenga Mifteya Google Books API",
+      apiModalDesc: "Dema hûn mifteya xwe ya kesane ya ku ji Google Cloud bêpere tê girtin li vir tomar bikin, bêyî ku rastî sînorê lêgerîna rojane bên hûn dikarin rojane heta 1.000 pirtûkan bixweber bînin.",
+      lblApiKeyInput: "Mifteya Google Books API (Bi AIzaSy... dest pê dike)",
+      btnApiClear: "Paqij Bike",
+      btnTestApi: "🧪 Mifteyê Biceribîne",
+      btnApiSave: "Mifteyê Tomar Bike",
+      apiStatusEmpty: "Rewş: Mifte nehatiye nivîsandin (Sînorê hevpar)",
+      apiStatusSaved: "✓ Mifteya kesane tomarkirî ye",
+      apiStatusCleared: "Rewş: Mifte hat paqijkirin",
+      backupModalTitle: "Paşvekişandina Daneyan û Veguhestina Excelê",
+      backupCsvTitle: "1. Wekî Tabloya Excel Daxîne / Bar Bike (.CSV)",
+      backupCsvDesc: "Bêyî ku tîpên Kurdî û Tirkî (ê, î, û, ş, ğ, ı) xera bibin lîsteyê ji bo Microsoft Excel daxîne yan lîsteya ku we di Excelê de amade kiriye bar dike nav sepanê.",
+      btnBackupExportCsv: "📥 Lîsteya Excel Daxîne (.csv)",
+      lblBackupImportCsv: "📤 Ji Excelê Bar Bike (.csv)",
+      backupJsonTitle: "2. Paşvekişandina Giştî (Wêne û Mîhengên Refan tê de — .JSON)",
+      backupJsonDesc: "Hemû daneyên we tevî wêneyên berg û kunyeyê û mîhengên refan di pelekî de tomar dike. Dema hûn derbasî guhertoyeke nû bibin vê pelê bi kar bînin.",
+      btnBackupExportJson: "💾 Paşvekişandina Giştî Daxîne (.json)",
+      lblBackupImportJson: "♻️ Ji Paşvekişandinê Vegerîne (.json)",
+      backupResetTitle: "Paqijkirina Danegehê",
+      backupResetDesc: "Tomarên mînak yan hemû daneyên pirtûkxaneyê ji cîhazê bi temamî jê dibe.",
+      btnClearAll: "Hemû Tomaran Jê Bibe",
+      toastSaved: "Berhema nû li pirtûkxaneyê hat zêdekirin.",
+      toastUpdated: "Tomara berhemê hat nûkirin.",
+      toastDeleted: "Tomara berhemê hat jêbirin.",
+      confirmDelete: "Ma hûn piştrast in ku dixwazin vê berhemê ji tomarên pirtûkxaneyê jê bibin?",
+      confirmClearAll: "HEMÛ tomar û wêneyên di pirtûkxaneyê de dê bên jêbirin. Ma hûn piştrast in?"
+    },
+    tr: {
+      brandSubtitle: "Kişisel Kütüphane, Barkodsuz Yerel Yayın ve El Yazması Kataloğu",
+      btnScanBarcode: "📷 Barkod Tara",
+      btnAddBook: "+ Yeni Eser Ekle",
+      btnShelfSettings: "🗄️ Raf Ayarları",
+      btnApiIdle: "🔑 API Ayarı",
+      btnApiActive: "🔑 API Aktif ✓",
+      btnExportCsv: "📊 Excel İndir (.csv)",
+      btnBackup: "💾 Yedek / Aktarım",
+      btnLangSwitch: "🌐 KU",
+      statAll: "Toplam Eser",
+      statShelf: "Rafta Mevcut",
+      statLoan: "Ödünç Verilen",
+      statRare: "Yazma / Yerel Yayın",
+      searchPlaceholder: "Eser adı, yazar, raf no, yayınevi veya not ara (ê, î, û, ş, ğ destekli)...",
+      allShelves: "Tüm Raflar",
+      shelfWord: "Raf",
+      selectShelfDefault: "— Raf Seçiniz (Serbest Giriş) —",
+      typeAll: "Tüm Eser Türleri",
+      typePrint: "Matbu Kitap",
+      typeLocal: "Yerel Yayın (Barkodsuz)",
+      typeManuscript: "El Yazması / Nadir Eser",
+      typePeriodical: "Süreli Yayın / Dergi",
+      typeThesis: "Tez / Akademik Metin",
+      langAll: "Tüm Diller",
+      langTr: "Türkçe",
+      langAz: "Azerîce",
+      langOta: "Osmanlıca",
+      langAr: "Arapça",
+      langFa: "Farsça",
+      langOther: "Çok Dilli / Diğer",
+      sortShelf: "Sırala: Demirbaş / Raf No",
+      sortTitle: "Sırala: Eser Adı (A-Z)",
+      sortAuthor: "Sırala: Yazar (A-Z)",
+      sortYear: "Sırala: Basım Yılı",
+      sortNewest: "Sırala: Son Eklenen",
+      viewGrid: "Kart",
+      viewTable: "Liste",
+      emptyTitle: "Eşleşen eser bulunamadı",
+      emptyDesc: "Arama kriterlerinizi değiştirebilir veya yeni bir eser kaydı ekleyebilirsiniz.",
+      noShelf: "Raf No Yok",
+      noPublisher: "Yayınevi belirtilmemiş",
+      btnEdit: "Düzenle",
+      btnDetail: "Künye",
+      btnDelete: "Sil",
+      btnClose: "Kapat",
+      btnCancel: "İptal",
+      btnSave: "Kaydet",
+      btnTopSave: "✓ Kaydet",
+      badgeShelf: "● Rafta",
+      badgeLoan: "⏳ Ödünçte",
+      thShelf: "Raf / Demirbaş",
+      thTitle: "Eser Adı",
+      thAuthor: "Yazar",
+      thTypeLang: "Tür & Dil",
+      thPubYear: "Yayınevi / Yıl",
+      thStatus: "Durum",
+      thAction: "İşlem",
+      formNewTitle: "Yeni Eser Ekle",
+      formEditTitle: "Eser Kaydını Düzenle",
+      isbnPlaceholder: "ISBN Barkod No (Örn: 97897508...)",
+      btnCamScan: "📷 Kamera ile Oku",
+      btnFetchIsbn: "🔍 Bilgileri Getir",
+      btnFetchingIsbn: "⏳ Aranıyor...",
+      btnKitapyurdu: "📕 Kitapyurdu'nda Gör",
+      btnGoogleSearch: "🌐 Google'da Ara",
+      scannerHint: "Kitabın arkasındaki barkodu çerçeveye hizalayın veya doğrudan barkod fotoğrafı çekin:",
+      lblSnapBarcode: "📸 Barkod Fotoğrafı Çek",
+      btnCloseCam: "Kamerayı Kapat",
+      lblFormShelfSelect: "Bulunduğu Raf",
+      lblFormShelfNo: "Demirbaş / Raf Sıra No *",
+      lblFormBookType: "Eser Türü",
+      lblFormTitle: "Eser Adı *",
+      lblFormAuthor: "Yazar / Müellif *",
+      lblFormEditor: "Çevirmen / Hazırlayan / Müstensih",
+      lblFormPublisher: "Yayınevi / Matbaa",
+      lblFormPubYear: "Basım Yeri ve Yılı",
+      lblFormLanguage: "Eser Dili",
+      lblFormPages: "Sayfa / Cilt Sayısı",
+      lblFormIsbn: "ISBN / Barkod (Barkodsuz ise boş bırakın)",
+      lblFormStatus: "Mevcut Durum",
+      statusShelf: "Rafta",
+      statusLoan: "Ödünçte",
+      statusOther: "Bakımda / Kayıp",
+      lblFormBorrower: "Ödünç Alan Kişi",
+      lblFormLoanDate: "Veriliş Tarihi",
+      lblFormReturnDate: "Planlanan İade",
+      lblFormCoverPhoto: "Kapak Fotoğrafı (Kamera veya Galeri)",
+      lblFormColophonPhoto: "İç Künye / İlk Sayfa Fotoğrafı",
+      btnOcrCover: "📝 Kapaktan Yazı Oku",
+      btnOcrColophon: "📝 Künyeden Yazı Oku",
+      btnClearImg: "Kaldır",
+      lblFormNotes: "Arşiv / Demirbaş Notları (Ex-Libris, kondisyon, konu başlıkları)",
+      detailCoverTitle: "Kapak Fotoğrafı",
+      detailColophonTitle: "İç Künye / İlk Sayfa",
+      detailLoanRow: "Ödünç Detayı",
+      detailLoanGiven: "Veriliş",
+      detailLoanReturn: "İade",
+      detailUnbarcoded: "Barkodsuz / Yerel Baskı",
+      detailNotesRow: "Arşiv Notları",
+      shelfModalTitle: "🗄️ Raf Sayısı ve Numaralandırma Ayarları",
+      lblTotalShelves: "Toplam Raf Sayısı *",
+      lblShelfPrefix: "Raf Numara Ön Eki",
+      lblStartShelfNum: "Başlangıç Raf Numarası",
+      lblPadDigits: "Sıra No Basamak Sayısı",
+      optPad2: "2 Basamak (Örn: R1-01)",
+      optPad3: "3 Basamak (Örn: R1-001)",
+      optPad4: "4 Basamak (Örn: R1-0001)",
+      lblShelfLabels: "Özel Raf İsimleri / Kategori Notu (İsteğe Bağlı — Her satıra bir raf)",
+      lblPreviewTitle: "Örnek Çıktı:",
+      shelfPersistNote: "✓ Raf ayarları hem uygulama içi veritabanında (IndexedDB) hem de tam yedek (.json) dosyasında kalıcı olarak saklanır.",
+      btnShelfSave: "Ayarları Kaydet",
+      apiModalTitle: "🔑 Google Books API Anahtarı Ayarı",
+      apiModalDesc: "Google Cloud üzerinden ücretsiz alacağınız kişisel API anahtarını buraya kaydettiğinizde günlük sorgu limiti hatasına takılmadan günde 1.000 kitaba kadar otomatik künye ve kapak çekebilirsiniz.",
+      lblApiKeyInput: "Google Books API Anahtarı (AIzaSy... ile başlar)",
+      btnApiClear: "Temizle",
+      btnTestApi: "🧪 Anahtarı Test Et",
+      btnApiSave: "Anahtarı Kaydet",
+      apiStatusEmpty: "Durum: Anahtar girilmemiş (Paylaşımlı limit)",
+      apiStatusSaved: "✓ Kişisel API anahtarı kayıtlı",
+      apiStatusCleared: "Durum: Anahtar temizlendi",
+      backupModalTitle: "Veri Yedekleme ve Excel Aktarımı",
+      backupCsvTitle: "1. Excel Tablosu Olarak İndir / Yükle (.CSV)",
+      backupCsvDesc: "Türkçe ve Kürtçe (ê, î, û, ş, ğ, ı) karakterleri bozmadan doğrudan Microsoft Excel'de açabileceğiniz liste çıktısı alır veya Excel'de hazırladığınız listeyi içeri aktarır.",
+      btnBackupExportCsv: "📥 Excel Listesi İndir (.csv)",
+      lblBackupImportCsv: "📤 Excel'den İçeri Aktar (.csv)",
+      backupJsonTitle: "2. Tam Arşiv Yedeği (Fotoğraflar ve Raf Ayarları Dahil — .JSON)",
+      backupJsonDesc: "Kapak ve iç künye fotoğrafları ile raf ayarlarınız dahil tüm veritabanınızı tek dosya olarak yedekler.",
+      btnBackupExportJson: "💾 Tam Yedek İndir (.json)",
+      lblBackupImportJson: "♻️ Tam Yedekten Geri Yükle (.json)",
+      backupResetTitle: "Veritabanı Sıfırlama",
+      backupResetDesc: "Örnek kayıtları veya tüm kütüphane verilerini cihazdan kalıcı olarak temizler.",
+      btnClearAll: "Tüm Kayıtları Sil",
+      toastSaved: "Yeni eser kütüphaneye eklendi.",
+      toastUpdated: "Eser kaydı güncellendi.",
+      toastDeleted: "Eser kaydı silindi.",
+      confirmDelete: "Bu eseri kütüphane kaydından silmek istediğinize emin misiniz?",
+      confirmClearAll: "Kütüphanedeki TÜM kayıtlar ve fotoğraflar silinecek. Emin misiniz?"
+    }
+  };
+
+  function t(key) {
+    return (I18N[currentUiLang] && I18N[currentUiLang][key]) || I18N.ku[key] || key;
+  }
+
+  function applyUiLanguage() {
+    document.documentElement.lang = currentUiLang;
+    const setText = (id, key) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = t(key);
+    };
+    setText("brandSubtitle", "brandSubtitle");
+    setText("btnScanBarcode", "btnScanBarcode");
+    setText("btnAddBook", "btnAddBook");
+    setText("btnShelfSettings", "btnShelfSettings");
+    setText("btnExportCsv", "btnExportCsv");
+    setText("btnBackup", "btnBackup");
+    setText("btnLangSwitch", "btnLangSwitch");
+
+    setText("lblStatAll", "statAll");
+    setText("lblStatShelf", "statShelf");
+    setText("lblStatLoan", "statLoan");
+    setText("lblStatRare", "statRare");
+
+    const searchEl = document.getElementById("searchInput");
+    if (searchEl) searchEl.placeholder = t("searchPlaceholder");
+
+    setText("optTypeAll", "typeAll");
+    setText("optTypePrint", "typePrint");
+    setText("optTypeLocal", "typeLocal");
+    setText("optTypeManuscript", "typeManuscript");
+    setText("optTypePeriodical", "typePeriodical");
+    setText("optTypeThesis", "typeThesis");
+
+    setText("optLangAll", "langAll");
+    setText("optLangTr", "langTr");
+    setText("optLangAz", "langAz");
+    setText("optLangOta", "langOta");
+    setText("optLangAr", "langAr");
+    setText("optLangFa", "langFa");
+    setText("optLangOther", "langOther");
+
+    setText("optSortShelf", "sortShelf");
+    setText("optSortTitle", "sortTitle");
+    setText("optSortAuthor", "sortAuthor");
+    setText("optSortYear", "sortYear");
+    setText("optSortNewest", "sortNewest");
+
+    setText("btnGridView", "viewGrid");
+    setText("btnTableView", "viewTable");
+
+    const isbnQuick = document.getElementById("isbnQuickInput");
+    if (isbnQuick) isbnQuick.placeholder = t("isbnPlaceholder");
+    setText("btnCamScan", "btnCamScan");
+    setText("fetchIsbnBtn", "btnFetchIsbn");
+    setText("btnKitapyurdu", "btnKitapyurdu");
+    setText("btnGoogleSearch", "btnGoogleSearch");
+    setText("scannerHintText", "scannerHint");
+    const snapLbl = document.getElementById("lblSnapBarcode");
+    if (snapLbl && snapLbl.firstChild) snapLbl.firstChild.textContent = t("lblSnapBarcode") + " ";
+    setText("btnCloseCam", "btnCloseCam");
+
+    setText("lblFormShelfSelect", "lblFormShelfSelect");
+    setText("lblFormShelfNo", "lblFormShelfNo");
+    setText("lblFormBookType", "lblFormBookType");
+    setText("fOptTypePrint", "typePrint");
+    setText("fOptTypeLocal", "typeLocal");
+    setText("fOptTypeManuscript", "typeManuscript");
+    setText("fOptTypePeriodical", "typePeriodical");
+    setText("fOptTypeThesis", "typeThesis");
+
+    setText("lblFormTitle", "lblFormTitle");
+    setText("lblFormAuthor", "lblFormAuthor");
+    setText("lblFormEditor", "lblFormEditor");
+    setText("lblFormPublisher", "lblFormPublisher");
+    setText("lblFormPubYear", "lblFormPubYear");
+    setText("lblFormLanguage", "lblFormLanguage");
+    setText("fOptLangTr", "langTr");
+    setText("fOptLangAz", "langAz");
+    setText("fOptLangOta", "langOta");
+    setText("fOptLangAr", "langAr");
+    setText("fOptLangFa", "langFa");
+    setText("fOptLangOther", "langOther");
+
+    setText("lblFormPages", "lblFormPages");
+    setText("lblFormIsbn", "lblFormIsbn");
+    setText("lblFormStatus", "lblFormStatus");
+    setText("fOptStatusShelf", "statusShelf");
+    setText("fOptStatusLoan", "statusLoan");
+    setText("fOptStatusOther", "statusOther");
+    setText("lblFormBorrower", "lblFormBorrower");
+    setText("lblFormLoanDate", "lblFormLoanDate");
+    setText("lblFormReturnDate", "lblFormReturnDate");
+    setText("lblFormCoverPhoto", "lblFormCoverPhoto");
+    setText("lblFormColophonPhoto", "lblFormColophonPhoto");
+    setText("ocrCoverBtn", "btnOcrCover");
+    setText("ocrColophonBtn", "btnOcrColophon");
+    setText("clearCoverBtn", "btnClearImg");
+    setText("clearColophonBtn", "btnClearImg");
+    setText("lblFormNotes", "lblFormNotes");
+    setText("btnFormCancel", "btnCancel");
+    setText("btnFormSave", "btnSave");
+    setText("btnTopSave", "btnTopSave");
+
+    setText("shelfModalTitle", "shelfModalTitle");
+    setText("lblTotalShelves", "lblTotalShelves");
+    setText("lblShelfPrefix", "lblShelfPrefix");
+    setText("lblStartShelfNum", "lblStartShelfNum");
+    setText("lblPadDigits", "lblPadDigits");
+    setText("optPad2", "optPad2");
+    setText("optPad3", "optPad3");
+    setText("optPad4", "optPad4");
+    setText("lblShelfLabels", "lblShelfLabels");
+    setText("lblPreviewTitle", "lblPreviewTitle");
+    setText("shelfPersistNote", "shelfPersistNote");
+    setText("btnShelfCancel", "btnCancel");
+    setText("btnShelfSave", "btnShelfSave");
+
+    setText("apiModalTitle", "apiModalTitle");
+    setText("apiModalDesc", "apiModalDesc");
+    setText("lblApiKeyInput", "lblApiKeyInput");
+    setText("btnApiClear", "btnApiClear");
+    setText("testApiBtn", "btnTestApi");
+    setText("btnApiCancel", "btnCancel");
+    setText("btnApiSave", "btnApiSave");
+
+    setText("backupModalTitle", "backupModalTitle");
+    setText("backupCsvTitle", "backupCsvTitle");
+    setText("backupCsvDesc", "backupCsvDesc");
+    setText("btnBackupExportCsv", "btnBackupExportCsv");
+    const impCsv = document.getElementById("lblBackupImportCsv");
+    if (impCsv && impCsv.firstChild) impCsv.firstChild.textContent = t("lblBackupImportCsv") + " ";
+    setText("backupJsonTitle", "backupJsonTitle");
+    setText("backupJsonDesc", "backupJsonDesc");
+    setText("btnBackupExportJson", "btnBackupExportJson");
+    const impJson = document.getElementById("lblBackupImportJson");
+    if (impJson && impJson.firstChild) impJson.firstChild.textContent = t("lblBackupImportJson") + " ";
+    setText("backupResetTitle", "backupResetTitle");
+    setText("backupResetDesc", "backupResetDesc");
+    setText("btnClearAll", "btnClearAll");
+    setText("btnBackupClose", "btnClose");
+
+    updateApiHeaderBadge();
+    populateShelfDropdowns();
+    renderBooks();
+  }
+
+  async function toggleUiLanguage() {
+    currentUiLang = currentUiLang === "ku" ? "tr" : "ku";
+    localStorage.setItem("deriki_ui_lang", currentUiLang);
+    await dbSaveSetting("ui_lang", currentUiLang);
+    applyUiLanguage();
+  }
+
+  // --- IndexedDB Veritabanı İşlemleri ---
+  function openDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = (e) => {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains(STORE_NAME)) {
+          database.createObjectStore(STORE_NAME, { keyPath: "id" });
+        }
+        if (!database.objectStoreNames.contains(SETTINGS_STORE)) {
+          database.createObjectStore(SETTINGS_STORE, { keyPath: "key" });
+        }
+      };
+      request.onsuccess = (e) => {
+        db = e.target.result;
+        resolve(db);
+      };
+      request.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  function dbGetSetting(key) {
+    return new Promise((resolve) => {
+      if (!db || !db.objectStoreNames.contains(SETTINGS_STORE)) return resolve(null);
+      try {
+        const tx = db.transaction(SETTINGS_STORE, "readonly");
+        const store = tx.objectStore(SETTINGS_STORE);
+        const req = store.get(key);
+        req.onsuccess = () => resolve(req.result ? req.result.value : null);
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  function dbSaveSetting(key, value) {
+    return new Promise((resolve) => {
+      if (!db || !db.objectStoreNames.contains(SETTINGS_STORE)) return resolve();
+      try {
+        const tx = db.transaction(SETTINGS_STORE, "readwrite");
+        const store = tx.objectStore(SETTINGS_STORE);
+        const req = store.put({ key, value });
+        req.onsuccess = () => resolve();
+        req.onerror = () => resolve();
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  function dbGetAll() {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function dbPut(book) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.put(book);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function dbDelete(id) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.delete(id);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function dbClear() {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.clear();
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  // --- Mîhengên Refan (Hem localStorage hem IndexedDB hem jî .json de tên parastin) ---
+  function normalizeShelfConfig(rawCfg) {
+    return {
+      totalShelves: Math.max(1, parseInt(rawCfg.totalShelves, 10) || 6),
+      prefix: rawCfg.prefix !== undefined ? String(rawCfg.prefix) : "R",
+      startNum: Math.max(1, parseInt(rawCfg.startNum, 10) || 1),
+      padDigits: parseInt(rawCfg.padDigits, 10) || 3,
+      customLabels: rawCfg.customLabels || ""
+    };
+  }
+
+  function inferShelfConfigFromBooks(books) {
+    let maxShelfNum = 0;
+    let detectedPrefix = "R";
+    let detectedPad = 3;
+    const regex = /^([A-Za-zÇĞİÖŞÜÊÎÛçğıöşüêîû-]+?)(\d+)-(\d+)$/;
+    books.forEach(b => {
+      const sno = (b.shelfNo || "").trim();
+      const m = sno.match(regex);
+      if (m) {
+        detectedPrefix = m[1];
+        const sNum = parseInt(m[2], 10);
+        if (!isNaN(sNum) && sNum > maxShelfNum) maxShelfNum = sNum;
+        if (m[3].length >= 2 && m[3].length <= 4) detectedPad = m[3].length;
+      }
+    });
+    if (maxShelfNum > 0) {
+      return {
+        totalShelves: Math.max(6, maxShelfNum),
+        prefix: detectedPrefix,
+        startNum: 1,
+        padDigits: detectedPad,
+        customLabels: ""
+      };
+    }
+    return null;
+  }
+
+  async function initPersistentSettings() {
+    let lsShelf = null;
+    try {
+      const raw = localStorage.getItem("deriki_shelf_config");
+      if (raw) lsShelf = normalizeShelfConfig(JSON.parse(raw));
+    } catch (e) {}
+
+    const dbShelfRaw = await dbGetSetting("shelf_config");
+    const dbShelf = dbShelfRaw ? normalizeShelfConfig(dbShelfRaw) : null;
+
+    if (lsShelf) {
+      cachedShelfConfig = lsShelf;
+      if (!dbShelf) await dbSaveSetting("shelf_config", lsShelf);
+    } else if (dbShelf) {
+      cachedShelfConfig = dbShelf;
+      localStorage.setItem("deriki_shelf_config", JSON.stringify(dbShelf));
+    } else {
+      const inferred = inferShelfConfigFromBooks(allBooks);
+      cachedShelfConfig = inferred || { totalShelves: 6, prefix: "R", startNum: 1, padDigits: 3, customLabels: "" };
+      if (inferred) {
+        localStorage.setItem("deriki_shelf_config", JSON.stringify(inferred));
+        await dbSaveSetting("shelf_config", inferred);
+      }
+    }
+
+    const lsKey = (localStorage.getItem("deriki_google_books_api_key") || "").trim();
+    const dbKey = ((await dbGetSetting("google_api_key")) || "").trim();
+    if (lsKey) {
+      cachedGoogleApiKey = lsKey;
+      if (!dbKey) await dbSaveSetting("google_api_key", lsKey);
+    } else if (dbKey) {
+      cachedGoogleApiKey = dbKey;
+      localStorage.setItem("deriki_google_books_api_key", dbKey);
+    }
+
+    const lsLang = localStorage.getItem("deriki_ui_lang");
+    const dbLang = await dbGetSetting("ui_lang");
+    if (lsLang) {
+      currentUiLang = lsLang;
+    } else if (dbLang) {
+      currentUiLang = dbLang;
+      localStorage.setItem("deriki_ui_lang", dbLang);
+    }
+  }
+
+  function getShelfConfig() {
+    if (cachedShelfConfig) return cachedShelfConfig;
+    try {
+      const raw = localStorage.getItem("deriki_shelf_config");
+      if (raw) {
+        cachedShelfConfig = normalizeShelfConfig(JSON.parse(raw));
+        return cachedShelfConfig;
+      }
+    } catch (e) {}
+    return { totalShelves: 6, prefix: "R", startNum: 1, padDigits: 3, customLabels: "" };
+  }
+
+  function getShelfList() {
+    const cfg = getShelfConfig();
+    const labelMap = {};
+    if (cfg.customLabels) {
+      cfg.customLabels.split(/\r?\n/).forEach(line => {
+        const idx = line.indexOf(":");
+        if (idx > 0) {
+          const num = parseInt(line.slice(0, idx).trim(), 10);
+          const lbl = line.slice(idx + 1).trim();
+          if (!isNaN(num) && lbl) labelMap[num] = lbl;
+        }
+      });
+    }
+    const list = [];
+    for (let i = 0; i < cfg.totalShelves; i++) {
+      const shelfNum = cfg.startNum + i;
+      const code = `${cfg.prefix}${shelfNum}`;
+      const desc = labelMap[shelfNum] ? ` — ${labelMap[shelfNum]}` : "";
+      list.push({
+        num: shelfNum,
+        code: code,
+        label: `${t("shelfWord")} ${shelfNum} (${code})${desc}`
+      });
+    }
+    return list;
+  }
+
+  function populateShelfDropdowns() {
+    const shelves = getShelfList();
+    const filterEl = document.getElementById("shelfFilter");
+    if (filterEl) {
+      const prevFilter = filterEl.value;
+      filterEl.innerHTML = `<option value="">${escapeHTML(t("allShelves"))}</option>` + shelves.map(s => {
+        const count = allBooks.filter(b => detectBookShelfCode(b) === s.code).length;
+        return `<option value="${escapeHTML(s.code)}">${escapeHTML(s.label)} [${count}]</option>`;
+      }).join("");
+      if (prevFilter) filterEl.value = prevFilter;
+    }
+
+    const formSelectEl = document.getElementById("shelfSelect");
+    if (formSelectEl) {
+      const prevFormVal = formSelectEl.value;
+      formSelectEl.innerHTML = `<option value="">${escapeHTML(t("selectShelfDefault"))}</option>` + shelves.map(s => {
+        return `<option value="${escapeHTML(s.code)}">${escapeHTML(s.label)}</option>`;
+      }).join("");
+      if (prevFormVal) formSelectEl.value = prevFormVal;
+    }
+  }
+
+  function detectBookShelfCode(book) {
+    if (book.shelfCode) return book.shelfCode;
+    const shelves = getShelfList();
+    const sno = (book.shelfNo || "").trim();
+    for (const s of shelves) {
+      if (sno.startsWith(s.code + "-") || sno === s.code) return s.code;
+    }
+    return "";
+  }
+
+  function generateNextShelfNo() {
+    const cfg = getShelfConfig();
+    const selectedCode = document.getElementById("shelfSelect").value;
+    if (!selectedCode) {
+      const nextNum = String(allBooks.length + 1).padStart(cfg.padDigits, "0");
+      document.getElementById("shelfNo").value = `KT-${nextNum}`;
+      return;
+    }
+    const prefixWithDash = `${selectedCode}-`;
+    let maxSeq = 0;
+    allBooks.forEach(b => {
+      const sno = (b.shelfNo || "").trim();
+      if (sno.startsWith(prefixWithDash)) {
+        const tail = sno.slice(prefixWithDash.length);
+        const num = parseInt(tail, 10);
+        if (!isNaN(num) && num > maxSeq) maxSeq = num;
+      } else if (b.shelfCode === selectedCode) {
+        maxSeq += 1;
+      }
+    });
+    const nextSeq = String(maxSeq + 1).padStart(cfg.padDigits, "0");
+    document.getElementById("shelfNo").value = `${selectedCode}-${nextSeq}`;
+  }
+
+  function onShelfSelectChange() {
+    generateNextShelfNo();
+  }
+
+  function openShelfSettingsModal() {
+    const cfg = getShelfConfig();
+    document.getElementById("totalShelvesInput").value = cfg.totalShelves;
+    document.getElementById("shelfPrefixInput").value = cfg.prefix;
+    document.getElementById("startShelfNumInput").value = cfg.startNum;
+    document.getElementById("padDigitsInput").value = String(cfg.padDigits);
+    document.getElementById("shelfLabelsInput").value = cfg.customLabels;
+    updateShelfPreviewExample();
+    document.getElementById("shelfSettingsModal").classList.add("open");
+  }
+
+  function updateShelfPreviewExample() {
+    const prefix = document.getElementById("shelfPrefixInput").value;
+    const startNum = parseInt(document.getElementById("startShelfNumInput").value, 10) || 1;
+    const pad = parseInt(document.getElementById("padDigitsInput").value, 10) || 3;
+    const ex1 = `${prefix}${startNum}-${String(1).padStart(pad, "0")}`;
+    const ex2 = `${prefix}${startNum}-${String(2).padStart(pad, "0")}`;
+    document.getElementById("shelfPreviewExample").textContent = `${ex1}, ${ex2}...`;
+  }
+
+  async function saveShelfSettings(e) {
+    e.preventDefault();
+    const cfg = normalizeShelfConfig({
+      totalShelves: document.getElementById("totalShelvesInput").value,
+      prefix: document.getElementById("shelfPrefixInput").value.trim(),
+      startNum: document.getElementById("startShelfNumInput").value,
+      padDigits: document.getElementById("padDigitsInput").value,
+      customLabels: document.getElementById("shelfLabelsInput").value
+    });
+    cachedShelfConfig = cfg;
+    localStorage.setItem("deriki_shelf_config", JSON.stringify(cfg));
+    await dbSaveSetting("shelf_config", cfg);
+    populateShelfDropdowns();
+    closeModal("shelfSettingsModal");
+    showToast(currentUiLang === "ku"
+      ? `Mîhengên refan hatin tomarkirin (${cfg.totalShelves} ref hatin diyarkirin).`
+      : `Raf ayarları kalıcı olarak kaydedildi (${cfg.totalShelves} raf tanımlandı).`);
+  }
+
+  // --- Rêveberiya Mifteya Google Books API ---
+  function getGoogleApiKey() {
+    return cachedGoogleApiKey || (localStorage.getItem("deriki_google_books_api_key") || "").trim();
+  }
+
+  function updateApiHeaderBadge() {
+    const btn = document.getElementById("apiSettingsHeaderBtn");
+    if (!btn) return;
+    const key = getGoogleApiKey();
+    btn.textContent = key ? t("btnApiActive") : t("btnApiIdle");
+  }
+
+  function openApiSettingsModal() {
+    const key = getGoogleApiKey();
+    document.getElementById("googleApiKeyInput").value = key;
+    const statusEl = document.getElementById("apiStatusText");
+    if (key) {
+      statusEl.innerHTML = `<strong style="color:var(--success);">${escapeHTML(t("apiStatusSaved"))}</strong> (${escapeHTML(key.slice(0, 8))}...)`;
+    } else {
+      statusEl.textContent = t("apiStatusEmpty");
+    }
+    document.getElementById("apiSettingsModal").classList.add("open");
+  }
+
+  async function saveApiSettings(e) {
+    e.preventDefault();
+    const val = document.getElementById("googleApiKeyInput").value.trim();
+    cachedGoogleApiKey = val;
+    if (val) {
+      localStorage.setItem("deriki_google_books_api_key", val);
+      await dbSaveSetting("google_api_key", val);
+      showToast(currentUiLang === "ku" ? "Mifteya Google Books API hat tomarkirin!" : "Kişisel Google Books API anahtarı kaydedildi!");
+    } else {
+      localStorage.removeItem("deriki_google_books_api_key");
+      await dbSaveSetting("google_api_key", "");
+      showToast(currentUiLang === "ku" ? "Mifteya API hat rakirin." : "API anahtarı kaldırıldı.");
+    }
+    updateApiHeaderBadge();
+    closeModal("apiSettingsModal");
+  }
+
+  async function clearGoogleApiKey() {
+    document.getElementById("googleApiKeyInput").value = "";
+    cachedGoogleApiKey = "";
+    localStorage.removeItem("deriki_google_books_api_key");
+    await dbSaveSetting("google_api_key", "");
+    document.getElementById("apiStatusText").textContent = t("apiStatusCleared");
+    updateApiHeaderBadge();
+    showToast(currentUiLang === "ku" ? "Mifteya API hat paqijkirin." : "API anahtarı temizlendi.");
+  }
+
+  async function testGoogleApiKey() {
+    const val = document.getElementById("googleApiKeyInput").value.trim();
+    const statusEl = document.getElementById("apiStatusText");
+    const btn = document.getElementById("testApiBtn");
+    if (!val) {
+      statusEl.innerHTML = `<span style="color:var(--warning);">${currentUiLang === "ku" ? "Ji kerema xwe pêşî mifteya API bixin nav qutiyê." : "Lütfen önce API anahtarını kutuya yapıştırın."}</span>`;
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = currentUiLang === "ku" ? "⏳ Tê ceribandin..." : "⏳ Test ediliyor...";
+    try {
+      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:9789944360623&key=${encodeURIComponent(val)}`);
+      if (res.ok) {
+        statusEl.innerHTML = `<strong style="color:var(--success);">${currentUiLang === "ku" ? "✓ Serkeftî ye! Mifte bêpirsgirêk dixebite." : "✓ Başarılı! Anahtar sorunsuz çalışıyor."}</strong>`;
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        const reason = (errData.error && errData.error.message) ? errData.error.message : `HTTP ${res.status}`;
+        statusEl.innerHTML = `<strong style="color:#991b1b;">✕ Çewtî / Hata: ${escapeHTML(reason)}</strong>`;
+      }
+    } catch (err) {
+      statusEl.innerHTML = `<strong style="color:#991b1b;">✕ ${currentUiLang === "ku" ? "Çewtiya girêdanê çêbû." : "Bağlantı hatası oluştu."}</strong>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t("btnTestApi");
+    }
+  }
+
+  // --- Tomarên Mînak ên Destpêkê ---
+  async function seedIfEmpty() {
+    const existing = await dbGetAll();
+    const dbSeeded = await dbGetSetting("seeded");
+    if (existing.length === 0 && !localStorage.getItem("deriki_seeded") && !dbSeeded) {
+      const samples = [
+        {
+          id: "sample-1",
+          shelfNo: "KLS-001",
+          bookType: "Matbu Kitap",
+          title: "Mem û Zîn",
+          author: "Ehmedê Xanî",
+          editor: "Perwîz Cîhanî (Amadekar)",
+          publisher: "Weşanên Nûbihar",
+          pubPlaceYear: "Stenbol, 2010",
+          language: "Kurmancî",
+          pages: "448 r.",
+          isbn: "9789944360623",
+          status: "Rafta",
+          borrower: "",
+          loanDate: "",
+          returnDate: "",
+          coverImage: "",
+          colophonImage: "",
+          notes: "Tomara mînak: Nusxeya bi mohra Ex-Libris Mehemed Emînê Dêrikî.",
+          createdAt: Date.now() - 10000
+        },
+        {
+          id: "sample-2",
+          shelfNo: "FLK-001",
+          bookType: "Yerel Yayın (Barkodsuz)",
+          title: "Adet û Rusûmatnameê Tewayifê Ekradîye",
+          author: "Mela Mehmûdê Bazîdî",
+          editor: "Jan Dost (Tîpguhêzî û Ferhengok)",
+          publisher: "Weşanên Nûbihar",
+          pubPlaceYear: "Stenbol, 2010",
+          language: "Kurmancî",
+          pages: "216 r.",
+          isbn: "",
+          status: "Rafta",
+          borrower: "",
+          loanDate: "",
+          returnDate: "",
+          coverImage: "",
+          colophonImage: "",
+          notes: "Tomara mînak: Çavkaniya sereke li ser folklor û baweriyên gelêrî yên Kurdan.",
+          createdAt: Date.now()
+        }
+      ];
+      for (const s of samples) {
+        await dbPut(s);
+      }
+      localStorage.setItem("deriki_seeded", "1");
+      await dbSaveSetting("seeded", "1");
+    }
+  }
+
+  // --- Biçûkkirina Wêneyan ---
+  function handleImageUpload(event, target) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement("canvas");
+        const MAX_WIDTH = 750;
+        let width = img.width;
+        let height = img.height;
+        if (width > MAX_WIDTH) {
+          height = Math.round((height * MAX_WIDTH) / width);
+          width = MAX_WIDTH;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        const compressed = canvas.toDataURL("image/jpeg", 0.76);
+
+        if (target === "cover") {
+          tempCoverBase64 = compressed;
+          document.getElementById("coverPreview").src = compressed;
+          document.getElementById("coverPreview").style.display = "inline-block";
+          document.getElementById("clearCoverBtn").style.display = "inline-block";
+          document.getElementById("ocrCoverBtn").style.display = "inline-block";
+        } else {
+          tempColophonBase64 = compressed;
+          document.getElementById("colophonPreview").src = compressed;
+          document.getElementById("colophonPreview").style.display = "inline-block";
+          document.getElementById("clearColophonBtn").style.display = "inline-block";
+          document.getElementById("ocrColophonBtn").style.display = "inline-block";
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearImage(target) {
+    if (target === "cover") {
+      tempCoverBase64 = "";
+      document.getElementById("coverInput").value = "";
+      document.getElementById("coverPreview").style.display = "none";
+      document.getElementById("clearCoverBtn").style.display = "none";
+      document.getElementById("ocrCoverBtn").style.display = "none";
+    } else {
+      tempColophonBase64 = "";
+      document.getElementById("colophonInput").value = "";
+      document.getElementById("colophonPreview").style.display = "none";
+      document.getElementById("clearColophonBtn").style.display = "none";
+      document.getElementById("ocrColophonBtn").style.display = "none";
+    }
+  }
+
+  // --- Lêgerîn û Rêzkirina Hesas a ji bo Kurdî û Tirkî ---
+  function normalizeText(str) {
+    if (!str) return "";
+    return str
+      .toLocaleLowerCase("tr-TR")
+      .replace(/ê/g, "e")
+      .replace(/ə/g, "e")
+      .replace(/î/g, "i")
+      .replace(/û/g, "u")
+      .replace(/ş/g, "s")
+      .replace(/ç/g, "c")
+      .replace(/ğ/g, "g")
+      .replace(/ı/g, "i")
+      .replace(/ö/g, "o")
+      .replace(/ü/g, "u");
+  }
+
+  function translateBookType(rawType) {
+    const map = {
+      "Matbu Kitap": t("typePrint"),
+      "Yerel Yayın (Barkodsuz)": t("typeLocal"),
+      "El Yazması / Nadir Eser": t("typeManuscript"),
+      "Süreli Yayın / Dergi": t("typePeriodical"),
+      "Tez / Akademik Metin": t("typeThesis")
+    };
+    return map[rawType] || rawType || "";
+  }
+
+  function translateBookLang(rawLang) {
+    const map = {
+      "Türkçe": t("langTr"),
+      "Azerîce": t("langAz"),
+      "Osmanlıca": t("langOta"),
+      "Arapça": t("langAr"),
+      "Farsça": t("langFa"),
+      "Çok Dilli / Diğer": t("langOther")
+    };
+    return map[rawLang] || rawLang || "";
+  }
+
+  function updateStats() {
+    document.getElementById("count-all").textContent = allBooks.length;
+    document.getElementById("count-shelf").textContent = allBooks.filter(b => b.status === "Rafta").length;
+    document.getElementById("count-loan").textContent = allBooks.filter(b => b.status === "Ödünçte").length;
+    document.getElementById("count-rare").textContent = allBooks.filter(
+      b => b.bookType === "Yerel Yayın (Barkodsuz)" || b.bookType === "El Yazması / Nadir Eser" || !b.isbn
+    ).length;
+  }
+
+  function quickFilter(mode) {
+    quickFilterMode = mode;
+    document.querySelectorAll(".stat-card").forEach(el => el.classList.remove("active"));
+    if (mode === "ALL") document.getElementById("stat-all").classList.add("active");
+    if (mode === "Rafta") document.getElementById("stat-shelf").classList.add("active");
+    if (mode === "Ödünçte") document.getElementById("stat-loan").classList.add("active");
+    if (mode === "RARE") document.getElementById("stat-rare").classList.add("active");
+    renderBooks();
+  }
+
+  function setView(view) {
+    currentView = view;
+    document.getElementById("btnGridView").classList.toggle("active", view === "grid");
+    document.getElementById("btnTableView").classList.toggle("active", view === "table");
+    renderBooks();
+  }
+
+  function getFilteredBooks() {
+    const rawQuery = document.getElementById("searchInput").value.trim();
+    const normQuery = normalizeText(rawQuery);
+    const exactQuery = rawQuery.toLocaleLowerCase("tr-TR");
+    const shelfVal = document.getElementById("shelfFilter").value;
+    const typeVal = document.getElementById("typeFilter").value;
+    const langVal = document.getElementById("langFilter").value;
+    const sortVal = document.getElementById("sortSelect").value;
+
+    let filtered = allBooks.filter(book => {
+      if (quickFilterMode === "Rafta" && book.status !== "Rafta") return false;
+      if (quickFilterMode === "Ödünçte" && book.status !== "Ödünçte") return false;
+      if (quickFilterMode === "RARE") {
+        const isRare = book.bookType === "Yerel Yayın (Barkodsuz)" || book.bookType === "El Yazması / Nadir Eser" || !book.isbn;
+        if (!isRare) return false;
+      }
+
+      if (shelfVal && detectBookShelfCode(book) !== shelfVal) return false;
+      if (typeVal && book.bookType !== typeVal) return false;
+      if (langVal && book.language !== langVal) return false;
+
+      if (rawQuery) {
+        const haystackExact = [
+          book.shelfNo,
+          book.title,
+          book.author,
+          book.editor,
+          book.publisher,
+          book.pubPlaceYear,
+          book.isbn,
+          book.borrower,
+          book.notes
+        ].join(" ").toLocaleLowerCase("tr-TR");
+
+        const haystackNorm = normalizeText(haystackExact);
+        if (!haystackExact.includes(exactQuery) && !haystackNorm.includes(normQuery)) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      if (sortVal === "shelf") return (a.shelfNo || "").localeCompare(b.shelfNo || "", "tr", { numeric: true });
+      if (sortVal === "title") return (a.title || "").localeCompare(b.title || "", "tr");
+      if (sortVal === "author") return (a.author || "").localeCompare(b.author || "", "tr");
+      if (sortVal === "year") return (a.pubPlaceYear || "").localeCompare(b.pubPlaceYear || "", "tr", { numeric: true });
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
+
+    return filtered;
+  }
+
+  function escapeHTML(str) {
+    if (!str) return "";
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getStatusBadge(book) {
+    if (book.status === "Rafta") {
+      return `<span class="badge badge-shelf">${escapeHTML(t("badgeShelf"))}</span>`;
+    } else if (book.status === "Ödünçte") {
+      const who = book.borrower ? ` (${escapeHTML(book.borrower)})` : "";
+      return `<span class="badge badge-loan">${escapeHTML(t("badgeLoan"))}${who}</span>`;
+    }
+    return `<span class="badge badge-other">• ${escapeHTML(t("statusOther"))}</span>`;
+  }
+
+  function renderBooks() {
+    const container = document.getElementById("booksContainer");
+    const list = getFilteredBooks();
+
+    if (list.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <h3 style="margin-bottom:6px; color:var(--primary);">${escapeHTML(t("emptyTitle"))}</h3>
+          <p style="font-size:0.9rem; margin-bottom:14px;">${escapeHTML(t("emptyDesc"))}</p>
+          <button class="btn btn-primary" onclick="openFormModal()">${escapeHTML(t("btnAddBook"))}</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (currentView === "grid") {
+      container.innerHTML = `<div class="books-grid">` + list.map(book => {
+        const thumbHTML = book.coverImage
+          ? `<img src="${book.coverImage}" alt="Berg" />`
+          : (book.colophonImage ? `<img src="${book.colophonImage}" alt="Kunye" />` : `<span>${escapeHTML(book.shelfNo || "BERHEM")}</span>`);
+
+        return `
+          <article class="book-card">
+            <div class="book-card-top" onclick="openDetailModal('${book.id}')">
+              <div class="book-thumb">${thumbHTML}</div>
+              <div class="book-info">
+                <span class="shelf-badge">${escapeHTML(book.shelfNo || t("noShelf"))}</span>
+                <div class="book-title" title="${escapeHTML(book.title)}">${escapeHTML(book.title)}</div>
+                <div class="book-author">${escapeHTML(book.author)}</div>
+                <div class="book-meta">
+                  ${escapeHTML(book.publisher || t("noPublisher"))} ${book.pubPlaceYear ? "• " + escapeHTML(book.pubPlaceYear) : ""}<br/>
+                  <span>${escapeHTML(translateBookLang(book.language))} • ${escapeHTML(translateBookType(book.bookType))}</span>
+                </div>
+              </div>
+            </div>
+            <div class="book-card-footer">
+              ${getStatusBadge(book)}
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm btn-outline" onclick="openFormModal('${book.id}')">${escapeHTML(t("btnEdit"))}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("") + `</div>`;
+    } else {
+      container.innerHTML = `
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>${escapeHTML(t("thShelf"))}</th>
+                <th>${escapeHTML(t("thTitle"))}</th>
+                <th>${escapeHTML(t("thAuthor"))}</th>
+                <th>${escapeHTML(t("thTypeLang"))}</th>
+                <th>${escapeHTML(t("thPubYear"))}</th>
+                <th>${escapeHTML(t("thStatus"))}</th>
+                <th>${escapeHTML(t("thAction"))}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(book => `
+                <tr>
+                  <td><span class="shelf-badge">${escapeHTML(book.shelfNo)}</span></td>
+                  <td style="font-weight:600; cursor:pointer; color:var(--primary);" onclick="openDetailModal('${book.id}')">${escapeHTML(book.title)}</td>
+                  <td>${escapeHTML(book.author)}</td>
+                  <td>${escapeHTML(translateBookType(book.bookType))}<br/><small style="color:var(--text-muted);">${escapeHTML(translateBookLang(book.language))}</small></td>
+                  <td>${escapeHTML(book.publisher || "-")}<br/><small style="color:var(--text-muted);">${escapeHTML(book.pubPlaceYear || "")}</small></td>
+                  <td>${getStatusBadge(book)}</td>
+                  <td>
+                    <button class="btn btn-sm btn-outline" onclick="openDetailModal('${book.id}')">${escapeHTML(t("btnDetail"))}</button>
+                    <button class="btn btn-sm btn-outline" onclick="openFormModal('${book.id}')">${escapeHTML(t("btnEdit"))}</button>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+  }
+
+  // --- Karûbarên Modal û Forman ---
+  function toggleLoanBox() {
+    const status = document.getElementById("status").value;
+    document.getElementById("loanBox").classList.toggle("visible", status === "Ödünçte");
+  }
+
+  let html5QrCode = null;
+
+  async function startBarcodeScanner() {
+    const scannerBox = document.getElementById("scannerBox");
+    scannerBox.style.display = "block";
+    if (typeof Html5Qrcode === "undefined") {
+      showToast(currentUiLang === "ku" ? "Modula kamerayê nehat barkirin. Girêdana înternetê kontrol bikin." : "Kamera modülü yüklenemedi. İnternet bağlantınızı kontrol edin.");
+      return;
+    }
+    try {
+      if (html5QrCode) {
+        await stopBarcodeScanner();
+        scannerBox.style.display = "block";
+      }
+      html5QrCode = new Html5Qrcode("reader");
+      await html5QrCode.start(
+        { facingMode: "environment" },
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 120 },
+          formatsToSupport: [
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.UPC_A,
+            Html5QrcodeSupportedFormats.CODE_128
+          ]
+        },
+        async (decodedText) => {
+          const cleanCode = decodedText.replace(/[^0-9X]/gi, "");
+          document.getElementById("isbnQuickInput").value = cleanCode;
+          document.getElementById("isbn").value = cleanCode;
+          await stopBarcodeScanner();
+          showToast((currentUiLang === "ku" ? "Barkod hat xwendin: " : "Barkod okundu: ") + cleanCode);
+          fetchBookByISBN(cleanCode);
+        },
+        () => {}
+      );
+    } catch (err) {
+      scannerBox.style.display = "none";
+      alert(currentUiLang === "ku"
+        ? "Destûra kamerayê nehat dayîn. Ji mîhengên Safariyê destûra kamerayê vekin."
+        : "Kameraya erişilemedi. Safari ayarlarından kamera izni verdiğinizden emin olun.");
+    }
+  }
+
+  async function stopBarcodeScanner() {
+    const scannerBox = document.getElementById("scannerBox");
+    if (html5QrCode) {
+      try {
+        if (html5QrCode.isScanning) {
+          await html5QrCode.stop();
+        }
+        html5QrCode.clear();
+      } catch (e) {}
+      html5QrCode = null;
+    }
+    scannerBox.style.display = "none";
+  }
+
+  async function scanBarcodeFromFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (typeof Html5Qrcode === "undefined") {
+      showToast(currentUiLang === "ku" ? "Modula barkodê nehat barkirin." : "Barkod modülü yüklenemedi.");
+      return;
+    }
+    try {
+      await stopBarcodeScanner();
+      const fileScanner = new Html5Qrcode("reader");
+      const decodedText = await fileScanner.scanFile(file, false);
+      fileScanner.clear();
+      const cleanCode = decodedText.replace(/[^0-9X]/gi, "");
+      document.getElementById("isbnQuickInput").value = cleanCode;
+      document.getElementById("isbn").value = cleanCode;
+      showToast((currentUiLang === "ku" ? "Ji wêneyê barkod hat xwendin: " : "Fotoğraftan barkod okundu: ") + cleanCode);
+      fetchBookByISBN(cleanCode);
+    } catch (err) {
+      showToast(currentUiLang === "ku"
+        ? "Di wêneyê de barkod nehat dîtin. Barkodê ji nêz ve û rast bikişînin yan jimaran bi destan binivîsin."
+        : "Fotoğrafta net barkod algılanamadı. Barkodu yakından ve düz çekin veya rakamları elle yazın.");
+    }
+    event.target.value = "";
+  }
+
+  function searchISBNOnWeb() {
+    const raw = (document.getElementById("isbnQuickInput").value || document.getElementById("isbn").value).trim();
+    const isbn = raw.replace(/[^0-9X]/gi, "");
+    if (!isbn) {
+      showToast(currentUiLang === "ku" ? "Pêşî barkodê bixwînin yan jimara ISBN binivîsin." : "Önce barkod okutun veya ISBN numarası girin.");
+      return;
+    }
+    window.open(`https://www.google.com/search?q=${encodeURIComponent(isbn)}`, "_blank");
+  }
+
+  function searchISBNOnKitapyurdu() {
+    const raw = (document.getElementById("isbnQuickInput").value || document.getElementById("isbn").value).trim();
+    const isbn = raw.replace(/[^0-9X]/gi, "");
+    if (!isbn) {
+      showToast(currentUiLang === "ku" ? "Pêşî barkodê bixwînin yan jimara ISBN binivîsin." : "Önce barkod okutun veya ISBN numarası girin.");
+      return;
+    }
+    window.open(`https://www.kitapyurdu.com/index.php?route=product/search&filter_name=${encodeURIComponent(isbn)}`, "_blank");
+  }
+
+  function isbn13to10(isbn13) {
+    if (!isbn13 || isbn13.length !== 13 || !isbn13.startsWith("978")) return null;
+    const core = isbn13.slice(3, 12);
+    let sum = 0;
+    for (let i = 0; i < 9; i++) {
+      sum += parseInt(core[i], 10) * (10 - i);
+    }
+    const rem = 11 - (sum % 11);
+    const check = rem === 10 ? "X" : (rem === 11 ? "0" : String(rem));
+    return core + check;
+  }
+
+  function setCoverFromUrl(url) {
+    return new Promise((resolve) => {
+      if (!url) return resolve(false);
+      const secureUrl = url.replace(/^http:\/\//i, "https://");
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function () {
+        if (img.naturalWidth < 10 || img.naturalHeight < 10) {
+          return resolve(false);
+        }
+        try {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 600;
+          let width = img.naturalWidth;
+          let height = img.naturalHeight;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          tempCoverBase64 = dataUrl;
+        } catch (e) {
+          tempCoverBase64 = secureUrl;
+        }
+        document.getElementById("coverPreview").src = tempCoverBase64;
+        document.getElementById("coverPreview").style.display = "inline-block";
+        document.getElementById("clearCoverBtn").style.display = "inline-block";
+        document.getElementById("ocrCoverBtn").style.display = "inline-block";
+        resolve(true);
+      };
+      img.onerror = function () {
+        resolve(false);
+      };
+      img.src = secureUrl;
+    });
+  }
+
+  function applyLanguageCode(code) {
+    if (!code) return false;
+    const c = code.toLowerCase().replace("/languages/", "").trim();
+    const langMap = {
+      tr: "Türkçe", tur: "Türkçe",
+      ku: "Kurmancî", kmr: "Kurmancî", kur: "Kurmancî",
+      ckb: "Soranî",
+      az: "Azerîce", aze: "Azerîce", azb: "Azerîce", azj: "Azerîce",
+      ar: "Arapça", ara: "Arapça",
+      fa: "Farsça", per: "Farsça", fas: "Farsça",
+      ota: "Osmanlıca",
+      en: "Çok Dilli / Diğer", eng: "Çok Dilli / Diğer",
+      de: "Çok Dilli / Diğer", deu: "Çok Dilli / Diğer", ger: "Çok Dilli / Diğer",
+      fr: "Çok Dilli / Diğer", fra: "Çok Dilli / Diğer", fre: "Çok Dilli / Diğer",
+      ru: "Çok Dilli / Diğer", rus: "Çok Dilli / Diğer",
+      es: "Çok Dilli / Diğer", spa: "Çok Dilli / Diğer",
+      it: "Çok Dilli / Diğer", ita: "Çok Dilli / Diğer"
+    };
+    if (langMap[c]) {
+      document.getElementById("language").value = langMap[c];
+      return true;
+    }
+    return false;
+  }
+
+  function detectLanguageFromMetadata(title, publisher, description, isbn) {
+    const combined = `${title || ""} ${publisher || ""} ${description || ""}`;
+    const lower = combined.toLocaleLowerCase("tr-TR");
+
+    if (/[əƏ]/.test(combined)) return "Azerîce";
+
+    if (/[\u0600-\u06FF]/.test(combined)) {
+      if (/[ێۆڵڕڤ]/.test(combined)) return "Soranî";
+      if (/[پچژگ]/.test(combined)) return "Farsça";
+      return "Arapça";
+    }
+
+    const hasKurdishCircumflex = /[êîûÊÎÛ]/.test(combined);
+    const hasKurdishMarkers = /(weşanên|weşanxaneya|pirtûk|dîrok|helbest|çîrok|ferheng|kurdî|kurdistan|amed|stenbol|mem û zîn)/i.test(lower);
+    if (hasKurdishCircumflex || hasKurdishMarkers) return "Kurmancî";
+
+    const hasTurkishChars = /[ğüşıİöçĞÜŞÖÇ]/.test(combined);
+    const hasTurkishMarkers = /(yayınları|yayınevi|kitabevi|roman|öykü|şiir|tarihi|üzerine|ve|ile|için|bir|türkiye|istanbul|ankara|yapı kredi|iletişim|can yayınları|iş bankası|metis|timaş|ötüken|dergah|everest|doğan kitap|alfa|kronik)/i.test(lower);
+    if (hasTurkishChars || hasTurkishMarkers) return "Türkçe";
+
+    if (isbn && /^(978975|9789944|978605|978625)/.test(isbn)) return "Türkçe";
+
+    return null;
+  }
+
+  async function fetchBookByISBN(passedIsbn = null) {
+    const raw = (passedIsbn || document.getElementById("isbnQuickInput").value || document.getElementById("isbn").value).trim();
+    const isbn = raw.replace(/[^0-9X]/gi, "").toUpperCase();
+    if (!isbn) {
+      showToast(currentUiLang === "ku" ? "Ji kerema xwe pêşî barkodê bixwînin yan jimara ISBN binivîsin." : "Lütfen önce barkod okutun veya ISBN numarası girin.");
+      return;
+    }
+    document.getElementById("isbn").value = isbn;
+    document.getElementById("isbnQuickInput").value = isbn;
+
+    const btn = document.getElementById("fetchIsbnBtn");
+    btn.textContent = t("btnFetchingIsbn");
+    btn.disabled = true;
+
+    const isbn10 = isbn13to10(isbn);
+    const candidates = isbn10 ? [isbn, isbn10] : [isbn];
+    let found = false;
+    let langApplied = false;
+    let coverFound = false;
+    let googleRateLimited = false;
+    let googleKeyInvalid = false;
+    let fetchedDesc = "";
+    const apiKey = getGoogleApiKey();
+    const keyParam = apiKey ? `&key=${encodeURIComponent(apiKey)}` : "";
+    const pageUnit = currentUiLang === "ku" ? "r." : "s.";
+
+    try {
+      for (const code of candidates) {
+        if (found) break;
+        const gbQueries = [`isbn:${code}`, `${code}`];
+        for (const q of gbQueries) {
+          if (found) break;
+          const gbRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}${keyParam}`);
+          if (gbRes.status === 429) {
+            googleRateLimited = true;
+            break;
+          }
+          if ((gbRes.status === 400 || gbRes.status === 403) && apiKey) {
+            googleKeyInvalid = true;
+            break;
+          }
+          if (gbRes.ok) {
+            const gbData = await gbRes.json();
+            if (gbData.items && gbData.items.length > 0) {
+              let match = gbData.items[0];
+              for (const item of gbData.items) {
+                const ids = (item.volumeInfo && item.volumeInfo.industryIdentifiers) || [];
+                if (ids.some(x => candidates.includes((x.identifier || "").replace(/[^0-9X]/gi, "").toUpperCase()))) {
+                  match = item;
+                  break;
+                }
+              }
+              const info = match.volumeInfo;
+              if (info && info.title) {
+                document.getElementById("title").value = info.subtitle ? `${info.title}: ${info.subtitle}` : info.title;
+                if (info.authors && info.authors.length > 0) {
+                  document.getElementById("author").value = info.authors.join(", ");
+                }
+                if (info.publisher) {
+                  document.getElementById("publisher").value = info.publisher;
+                }
+                if (info.publishedDate) {
+                  document.getElementById("pubPlaceYear").value = info.publishedDate.slice(0, 4);
+                }
+                if (info.pageCount) {
+                  document.getElementById("pages").value = `${info.pageCount} ${pageUnit}`;
+                }
+                if (info.description) {
+                  fetchedDesc = info.description;
+                }
+                if (info.language && info.language !== "und") {
+                  langApplied = applyLanguageCode(info.language);
+                }
+                document.getElementById("bookType").value = "Matbu Kitap";
+                if (!tempCoverBase64 && info.imageLinks) {
+                  const rawCover = info.imageLinks.thumbnail || info.imageLinks.smallThumbnail || "";
+                  if (rawCover) {
+                    const highRes = rawCover.replace("&edge=curl", "").replace("zoom=1", "zoom=2");
+                    coverFound = await setCoverFromUrl(highRes);
+                  }
+                }
+                found = true;
+              }
+            }
+          }
+        }
+      }
+
+      if (!found) {
+        for (const code of candidates) {
+          if (found) break;
+          const olRes = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${code}&format=json&jscmd=data`);
+          if (olRes.ok) {
+            const olData = await olRes.json();
+            const key = `ISBN:${code}`;
+            if (olData[key] && olData[key].title) {
+              const info = olData[key];
+              document.getElementById("title").value = info.title;
+              if (info.authors && info.authors.length > 0) {
+                document.getElementById("author").value = info.authors.map(a => a.name).join(", ");
+              }
+              if (info.publishers && info.publishers.length > 0) {
+                document.getElementById("publisher").value = info.publishers.map(p => p.name).join(", ");
+              }
+              if (info.publish_date) {
+                document.getElementById("pubPlaceYear").value = info.publish_date;
+              }
+              if (info.number_of_pages) {
+                document.getElementById("pages").value = `${info.number_of_pages} ${pageUnit}`;
+              }
+              document.getElementById("bookType").value = "Matbu Kitap";
+              if (!tempCoverBase64 && info.cover) {
+                const olCover = info.cover.large || info.cover.medium || info.cover.small || "";
+                if (olCover) coverFound = await setCoverFromUrl(olCover);
+              }
+              found = true;
+            }
+          }
+        }
+      }
+
+      if (!found) {
+        for (const code of candidates) {
+          if (found) break;
+          const olDirect = await fetch(`https://openlibrary.org/isbn/${code}.json`);
+          if (olDirect.ok) {
+            const info = await olDirect.json();
+            if (info && info.title) {
+              document.getElementById("title").value = info.title;
+              if (info.publishers && info.publishers.length > 0) {
+                document.getElementById("publisher").value = info.publishers.join(", ");
+              }
+              if (info.publish_date) {
+                document.getElementById("pubPlaceYear").value = info.publish_date;
+              }
+              if (info.number_of_pages) {
+                document.getElementById("pages").value = `${info.number_of_pages} ${pageUnit}`;
+              }
+              if (info.languages && info.languages.length > 0 && info.languages[0].key) {
+                langApplied = applyLanguageCode(info.languages[0].key);
+              }
+              document.getElementById("bookType").value = "Matbu Kitap";
+              found = true;
+            }
+          }
+        }
+      }
+
+      if (!found) {
+        const hyphenated = isbn.length === 13 ? `${isbn.slice(0,3)}-${isbn.slice(3,6)}-${isbn.slice(6,11)}-${isbn.slice(11,12)}-${isbn.slice(12)}` : isbn;
+        const sparql = `SELECT ?title ?authorLabel ?publisherLabel ?pubDate ?langCode WHERE {
+          { ?book wdt:P212 "${isbn}". } UNION { ?book wdt:P212 "${hyphenated}". } UNION { ?book wdt:P957 "${isbn10 || isbn}". }
+          OPTIONAL { ?book rdfs:label ?title. FILTER(LANG(?title) IN ("tr", "ku", "ckb", "az", "en")) }
+          OPTIONAL { ?book wdt:P50 ?author. }
+          OPTIONAL { ?book wdt:P123 ?publisher. }
+          OPTIONAL { ?book wdt:P577 ?pubDate. }
+          OPTIONAL { ?book wdt:P407 ?lang. ?lang wdt:P218 ?langCode. }
+          SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,ku,ckb,az,en". }
+        } LIMIT 1`;
+        const wdRes = await fetch(`https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`);
+        if (wdRes.ok) {
+          const wdData = await wdRes.json();
+          const bindings = wdData.results && wdData.results.bindings;
+          if (bindings && bindings.length > 0) {
+            const row = bindings[0];
+            if (row.title && row.title.value) {
+              document.getElementById("title").value = row.title.value;
+              if (row.authorLabel && row.authorLabel.value) document.getElementById("author").value = row.authorLabel.value;
+              if (row.publisherLabel && row.publisherLabel.value) document.getElementById("publisher").value = row.publisherLabel.value;
+              if (row.pubDate && row.pubDate.value) document.getElementById("pubPlaceYear").value = row.pubDate.value.slice(0, 4);
+              if (row.langCode && row.langCode.value) langApplied = applyLanguageCode(row.langCode.value);
+              document.getElementById("bookType").value = "Matbu Kitap";
+              found = true;
+            }
+          }
+        }
+      }
+
+      if (found && !langApplied) {
+        const guessedLang = detectLanguageFromMetadata(
+          document.getElementById("title").value,
+          document.getElementById("publisher").value,
+          fetchedDesc,
+          isbn
+        );
+        if (guessedLang) {
+          document.getElementById("language").value = guessedLang;
+        }
+      }
+
+      if (!tempCoverBase64 && !coverFound) {
+        for (const code of candidates) {
+          const ok = await setCoverFromUrl(`https://covers.openlibrary.org/b/isbn/${code}-M.jpg?default=false`);
+          if (ok) {
+            coverFound = true;
+            break;
+          }
+        }
+      }
+
+      if (found) {
+        const detectedLang = translateBookLang(document.getElementById("language").value);
+        if (currentUiLang === "ku") {
+          showToast(coverFound
+            ? `Kunye, wêneyê bergê û ziman (${detectedLang}) bixweber hatin anîn!`
+            : `Kunyeya pirtûkê û ziman (${detectedLang}) bixweber hatin tijîkirin!`);
+        } else {
+          showToast(coverFound
+            ? `Künye, kapak ve dil (${detectedLang}) otomatik getirildi!`
+            : `Kitap künyesi ve dil (${detectedLang}) otomatik dolduruldu!`);
+        }
+      } else if (googleKeyInvalid) {
+        showToast(currentUiLang === "ku"
+          ? "Mifteya Google API nederbasdar e. Ji '🔑 Mîhenga API' kontrol bikin."
+          : "Kayıtlı Google API anahtarı geçersiz. '🔑 API Ayarı' bölümünden kontrol edin.");
+      } else if (googleRateLimited) {
+        showToast(currentUiLang === "ku"
+          ? "Sînorê lêgerîna rojane ya Google Books tijî bû. Ji '🔑 Mîhenga API' mifteya xwe lê zêde bikin."
+          : "Google Books günlük sorgu sınırına takıldı. '🔑 API Ayarı'na kişisel anahtar ekleyebilirsiniz.");
+      } else {
+        showToast(currentUiLang === "ku"
+          ? `Barkod hat xwendin (${isbn}) lê di danegehên vekirî de nehat dîtin. Hûn dikarin nivîsa bergê bixwînin yan bi destan binivîsin.`
+          : `Barkod okundu (${isbn}) ancak açık API'lerde kayıt yok. Kapak fotoğrafından yazı okuyabilir veya elle girebilirsiniz.`);
+      }
+    } catch (err) {
+      showToast(currentUiLang === "ku" ? "Çewtiya girêdanê: Kunye nehat pirsîn." : "Bağlantı hatası: Künye sorgulanamadı.");
+    } finally {
+      btn.textContent = t("btnFetchIsbn");
+      btn.disabled = false;
+    }
+  }
+
+  // --- Xwendina Nivîsê ji Wêneyê Berg an Kunyeyê (OCR) ---
+  async function runOCR(target) {
+    const imgData = target === "cover" ? tempCoverBase64 : tempColophonBase64;
+    if (!imgData) {
+      showToast(currentUiLang === "ku" ? "Pêşî wêneyekî bar bikin yan bikişînin." : "Önce fotoğraf yükleyin veya çekin.");
+      return;
+    }
+    if (typeof Tesseract === "undefined") {
+      showToast(currentUiLang === "ku" ? "Modula OCR nehat barkirin." : "OCR modülü yüklenemedi.");
+      return;
+    }
+    const btn = document.getElementById(target === "cover" ? "ocrCoverBtn" : "ocrColophonBtn");
+    btn.textContent = currentUiLang === "ku" ? "⏳ Nivîs tên xwendin..." : "⏳ Yazılar Okunuyor...";
+    btn.disabled = true;
+
+    try {
+      const result = await Tesseract.recognize(imgData, "tur+eng");
+      const rawText = (result && result.data && result.data.text) ? result.data.text : "";
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(l => l.replace(/[|_~`]+/g, "").trim())
+        .filter(l => l.length >= 3);
+
+      if (lines.length === 0) {
+        showToast(currentUiLang === "ku" ? "Ji wêneyê nivîseke xwendî nehat derxistin." : "Fotoğraftan okunabilir metin çıkarılamadı.");
+      } else {
+        if (!document.getElementById("title").value && lines[0]) {
+          document.getElementById("title").value = lines[0];
+        }
+        if (!document.getElementById("author").value && lines[1]) {
+          document.getElementById("author").value = lines[1];
+        }
+        const prevNotes = document.getElementById("notes").value.trim();
+        const prefixTag = currentUiLang === "ku" ? "[Nivîsa ji wêneyê hatiye xwendin]: " : "[Fotoğraftan Okunan Metin]: ";
+        const extractedBlock = prefixTag + lines.join(" / ");
+        document.getElementById("notes").value = prevNotes ? (prevNotes + "\n" + extractedBlock) : extractedBlock;
+        showToast(currentUiLang === "ku" ? "Nivîsên li ser wêneyê hatin xwendin û li formê hatin zêdekirin!" : "Fotoğraftaki yazılar okundu ve forma aktarıldı!");
+      }
+    } catch (err) {
+      showToast(currentUiLang === "ku" ? "Di xwendina nivîsê de çewtî çêbû." : "Metin okuma sırasında hata oluştu.");
+    } finally {
+      btn.textContent = target === "cover" ? t("btnOcrCover") : t("btnOcrColophon");
+      btn.disabled = false;
+    }
+  }
+
+  function openFormModal(id = null, autoScan = false) {
+    stopBarcodeScanner();
+    document.getElementById("bookForm").reset();
+    clearImage("cover");
+    clearImage("colophon");
+
+    if (id) {
+      const book = allBooks.find(b => b.id === id);
+      if (!book) return;
+      document.getElementById("formModalTitle").textContent = t("formEditTitle");
+      document.getElementById("bookId").value = book.id;
+      populateShelfDropdowns();
+      document.getElementById("shelfSelect").value = detectBookShelfCode(book);
+      document.getElementById("shelfNo").value = book.shelfNo || "";
+      document.getElementById("bookType").value = book.bookType || "Matbu Kitap";
+      document.getElementById("title").value = book.title || "";
+      document.getElementById("author").value = book.author || "";
+      document.getElementById("editor").value = book.editor || "";
+      document.getElementById("publisher").value = book.publisher || "";
+      document.getElementById("pubPlaceYear").value = book.pubPlaceYear || "";
+      document.getElementById("language").value = book.language || "Kurmancî";
+      document.getElementById("pages").value = book.pages || "";
+      document.getElementById("isbn").value = book.isbn || "";
+      document.getElementById("isbnQuickInput").value = book.isbn || "";
+      document.getElementById("status").value = book.status || "Rafta";
+      document.getElementById("borrower").value = book.borrower || "";
+      document.getElementById("loanDate").value = book.loanDate || "";
+      document.getElementById("returnDate").value = book.returnDate || "";
+      document.getElementById("notes").value = book.notes || "";
+
+      if (book.coverImage) {
+        tempCoverBase64 = book.coverImage;
+        document.getElementById("coverPreview").src = book.coverImage;
+        document.getElementById("coverPreview").style.display = "inline-block";
+        document.getElementById("clearCoverBtn").style.display = "inline-block";
+        document.getElementById("ocrCoverBtn").style.display = "inline-block";
+      }
+      if (book.colophonImage) {
+        tempColophonBase64 = book.colophonImage;
+        document.getElementById("colophonPreview").src = book.colophonImage;
+        document.getElementById("colophonPreview").style.display = "inline-block";
+        document.getElementById("clearColophonBtn").style.display = "inline-block";
+        document.getElementById("ocrColophonBtn").style.display = "inline-block";
+      }
+    } else {
+      document.getElementById("formModalTitle").textContent = t("formNewTitle");
+      document.getElementById("bookId").value = "";
+      populateShelfDropdowns();
+      const activeShelfFilter = document.getElementById("shelfFilter").value;
+      if (activeShelfFilter) {
+        document.getElementById("shelfSelect").value = activeShelfFilter;
+      } else {
+        const shelves = getShelfList();
+        if (shelves.length > 0) document.getElementById("shelfSelect").value = shelves[0].code;
+      }
+      generateNextShelfNo();
+    }
+
+    toggleLoanBox();
+    document.getElementById("formModal").classList.add("open");
+    if (autoScan && !id) {
+      setTimeout(() => startBarcodeScanner(), 250);
+    }
+  }
+
+  async function saveBook(e) {
+    e.preventDefault();
+    const existingId = document.getElementById("bookId").value;
+    const existingBook = existingId ? allBooks.find(b => b.id === existingId) : null;
+
+    const bookObj = {
+      id: existingId || "bk-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      shelfCode: document.getElementById("shelfSelect").value,
+      shelfNo: document.getElementById("shelfNo").value.trim(),
+      bookType: document.getElementById("bookType").value,
+      title: document.getElementById("title").value.trim(),
+      author: document.getElementById("author").value.trim(),
+      editor: document.getElementById("editor").value.trim(),
+      publisher: document.getElementById("publisher").value.trim(),
+      pubPlaceYear: document.getElementById("pubPlaceYear").value.trim(),
+      language: document.getElementById("language").value,
+      pages: document.getElementById("pages").value.trim(),
+      isbn: document.getElementById("isbn").value.trim(),
+      status: document.getElementById("status").value,
+      borrower: document.getElementById("borrower").value.trim(),
+      loanDate: document.getElementById("loanDate").value,
+      returnDate: document.getElementById("returnDate").value,
+      coverImage: tempCoverBase64,
+      colophonImage: tempColophonBase64,
+      notes: document.getElementById("notes").value.trim(),
+      createdAt: existingBook ? existingBook.createdAt : Date.now()
+    };
+
+    await dbPut(bookObj);
+    allBooks = await dbGetAll();
+    populateShelfDropdowns();
+    updateApiHeaderBadge();
+    updateStats();
+    renderBooks();
+    closeModal("formModal");
+    showToast(existingId ? t("toastUpdated") : t("toastSaved"));
+  }
+
+  function openDetailModal(id) {
+    const book = allBooks.find(b => b.id === id);
+    if (!book) return;
+
+    document.getElementById("detailModalTitle").textContent = `${book.shelfNo} — ${book.title}`;
+
+    let imagesHTML = "";
+    if (book.coverImage || book.colophonImage) {
+      imagesHTML = `<div class="detail-images">`;
+      if (book.coverImage) {
+        imagesHTML += `
+          <div class="detail-img-card">
+            <div style="font-size:0.78rem; font-weight:600; margin-bottom:5px; color:var(--text-muted);">${escapeHTML(t("detailCoverTitle"))}</div>
+            <img src="${book.coverImage}" alt="Berg" onclick="window.open('${book.coverImage}', '_blank')" />
+          </div>`;
+      }
+      if (book.colophonImage) {
+        imagesHTML += `
+          <div class="detail-img-card">
+            <div style="font-size:0.78rem; font-weight:600; margin-bottom:5px; color:var(--text-muted);">${escapeHTML(t("detailColophonTitle"))}</div>
+            <img src="${book.colophonImage}" alt="Kunye" onclick="window.open('${book.colophonImage}', '_blank')" />
+          </div>`;
+      }
+      imagesHTML += `</div>`;
+    }
+
+    const loanRow = book.status === "Ödünçte"
+      ? `<tr><th>${escapeHTML(t("detailLoanRow"))}</th><td><strong>${escapeHTML(book.borrower || "-")}</strong> (${escapeHTML(t("detailLoanGiven"))}: ${book.loanDate || "-"} / ${escapeHTML(t("detailLoanReturn"))}: ${book.returnDate || "-"})</td></tr>`
+      : "";
+
+    document.getElementById("detailModalBody").innerHTML = `
+      ${imagesHTML}
+      <table class="detail-table">
+        <tr><th>${escapeHTML(t("thShelf"))}</th><td><strong>${escapeHTML(book.shelfNo)}</strong></td></tr>
+        <tr><th>${escapeHTML(t("thTitle"))}</th><td><strong>${escapeHTML(book.title)}</strong></td></tr>
+        <tr><th>${escapeHTML(t("thAuthor"))}</th><td>${escapeHTML(book.author)}</td></tr>
+        <tr><th>${escapeHTML(t("lblFormEditor"))}</th><td>${escapeHTML(book.editor || "-")}</td></tr>
+        <tr><th>${escapeHTML(t("thTypeLang"))}</th><td>${escapeHTML(translateBookType(book.bookType))} — ${escapeHTML(translateBookLang(book.language))}</td></tr>
+        <tr><th>${escapeHTML(t("lblFormPublisher"))}</th><td>${escapeHTML(book.publisher || "-")}</td></tr>
+        <tr><th>${escapeHTML(t("lblFormPubYear"))}</th><td>${escapeHTML(book.pubPlaceYear || "-")}</td></tr>
+        <tr><th>${escapeHTML(t("lblFormPages"))}</th><td>${escapeHTML(book.pages || "-")}</td></tr>
+        <tr><th>ISBN / Barkod</th><td>${escapeHTML(book.isbn || t("detailUnbarcoded"))}</td></tr>
+        <tr><th>${escapeHTML(t("lblFormStatus"))}</th><td>${getStatusBadge(book)}</td></tr>
+        ${loanRow}
+        <tr><th>${escapeHTML(t("detailNotesRow"))}</th><td>${escapeHTML(book.notes || "-")}</td></tr>
+      </table>
+    `;
+
+    document.getElementById("detailModalFooter").innerHTML = `
+      <button class="btn btn-danger" onclick="deleteBook('${book.id}')">${escapeHTML(t("btnDelete"))}</button>
+      <button class="btn btn-outline" onclick="closeModal('detailModal'); openFormModal('${book.id}')">${escapeHTML(t("btnEdit"))}</button>
+      <button class="btn btn-primary" onclick="closeModal('detailModal')">${escapeHTML(t("btnClose"))}</button>
+    `;
+
+    document.getElementById("detailModal").classList.add("open");
+  }
+
+  async function deleteBook(id) {
+    if (!confirm(t("confirmDelete"))) return;
+    await dbDelete(id);
+    allBooks = await dbGetAll();
+    populateShelfDropdowns();
+    updateStats();
+    renderBooks();
+    closeModal("detailModal");
+    showToast(t("toastDeleted"));
+  }
+
+  function openBackupModal() {
+    document.getElementById("backupModal").classList.add("open");
+  }
+
+  function closeModal(id) {
+    if (id === "formModal") stopBarcodeScanner();
+    document.getElementById(id).classList.remove("open");
+  }
+
+  // --- Daxistin û Barkirina Excel (.CSV) ---
+  function exportCSV() {
+    if (allBooks.length === 0) {
+      showToast(currentUiLang === "ku" ? "Tomareke ku bê daxistin tuneye." : "Dışa aktarılacak kayıt bulunmuyor.");
+      return;
+    }
+    const headers = [
+      "Demirbas_Raf_No",
+      "Eser_Adi",
+      "Yazar",
+      "Cevirmen_Hazirlayan",
+      "Eser_Turu",
+      "Dil",
+      "Yayinevi",
+      "Basim_Yeri_Yili",
+      "Sayfa_Cilt",
+      "ISBN_Barkod",
+      "Durum",
+      "Odunc_Alan",
+      "Verilis_Tarihi",
+      "Iade_Tarihi",
+      "Notlar"
+    ];
+
+    const escapeCSV = (val) => {
+      const s = (val || "").toString().replace(/"/g, '""').replace(/\r?\n/g, " ");
+      return `"${s}"`;
+    };
+
+    const rows = allBooks.map(b => [
+      b.shelfNo,
+      b.title,
+      b.author,
+      b.editor,
+      b.bookType,
+      b.language,
+      b.publisher,
+      b.pubPlaceYear,
+      b.pages,
+      b.isbn,
+      b.status,
+      b.borrower,
+      b.loanDate,
+      b.returnDate,
+      b.notes
+    ].map(escapeCSV).join(";"));
+
+    const csvContent = "\uFEFF" + headers.join(";") + "\r\n" + rows.join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `Pirtukxane_Envanter_${dateStr}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(currentUiLang === "ku" ? "Lîsteya Excel (.csv) hat daxistin." : "Excel (.csv) listesi indirildi.");
+  }
+
+  function decodeCsvBuffer(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    // 1. UTF-8 BOM kontrolü (EF BB BF)
+    if (bytes.length >= 3 && bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) {
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+    // 2. UTF-16LE / UTF-16BE BOM kontrolü (Unicode Metin çıktıları için)
+    if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+      return new TextDecoder("utf-16le").decode(bytes);
+    }
+    if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+      return new TextDecoder("utf-16be").decode(bytes);
+    }
+    // 3. Sıkı (fatal) UTF-8 denemesi; geçersiz bayt varsa Windows-1254 (Türkçe ANSI) ile çöz
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch (e) {
+      try {
+        return new TextDecoder("windows-1254").decode(bytes);
+      } catch (e2) {
+        return new TextDecoder("iso-8859-9").decode(bytes);
+      }
+    }
+  }
+
+  function importCSV(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function (e) {
+      const decoded = decodeCsvBuffer(e.target.result);
+      const text = decoded.replace(/^\uFEFF/, "");
+      const lines = text.split(/\r?\n/).filter(l => l.trim() !== "");
+      if (lines.length < 2) {
+        showToast(currentUiLang === "ku" ? "Di pelê CSV de rêz nehat dîtin." : "CSV dosyasında aktarılacak satır bulunamadı.");
+        return;
+      }
+      const sep = lines[0].includes(";") ? ";" : (lines[0].includes("\t") ? "\t" : ",");
+      let importedCount = 0;
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i], sep);
+        if (cols.length < 2) continue;
+        const book = {
+          id: "imp-" + Date.now() + "-" + i,
+          shelfNo: cols[0] || `IMP-${i}`,
+          title: cols[1] || "Berhema Bênav",
+          author: cols[2] || "Nivîskarê Nenas",
+          editor: cols[3] || "",
+          bookType: cols[4] || "Matbu Kitap",
+          language: cols[5] || "Kurmancî",
+          publisher: cols[6] || "",
+          pubPlaceYear: cols[7] || "",
+          pages: cols[8] || "",
+          isbn: cols[9] || "",
+          status: cols[10] || "Rafta",
+          borrower: cols[11] || "",
+          loanDate: cols[12] || "",
+          returnDate: cols[13] || "",
+          notes: cols[14] || "",
+          coverImage: "",
+          colophonImage: "",
+          createdAt: Date.now() + i
+        };
+        await dbPut(book);
+        importedCount++;
+      }
+
+      allBooks = await dbGetAll();
+      populateShelfDropdowns();
+      updateStats();
+      renderBooks();
+      closeModal("backupModal");
+      showToast(currentUiLang === "ku"
+        ? `${importedCount} berhem ji Excelê bi serkeftî hatin barkirin.`
+        : `${importedCount} eser Excel'den başarıyla aktarıldı.`);
+      event.target.value = "";
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function parseCSVLine(line, sep) {
+    const result = [];
+    let current = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          current += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === sep && !inQuotes) {
+        result.push(current.trim());
+        current = "";
+      } else {
+        current += ch;
+      }
+    }
+    result.push(current.trim());
+    return result;
+  }
+
+  // --- Paşvekişandina Giştî ya JSON (Wêne + Mîhengên Refan + Mifteya API) ---
+  function exportJSON() {
+    const payload = {
+      app: "Pirtukxaneya Mehemed Emine Deriki",
+      exportedAt: new Date().toISOString(),
+      shelfConfig: getShelfConfig(),
+      googleApiKey: getGoogleApiKey(),
+      uiLang: currentUiLang,
+      books: allBooks
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `Pirtukxane_Tam_Yedek_${dateStr}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(currentUiLang === "ku"
+      ? "Paşvekişandina giştî (tevî wêne û mîhengên refan) hat daxistin."
+      : "Fotoğraflar ve raf ayarları dahil tam yedek indirildi.");
+  }
+
+  function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function (e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const booksArray = Array.isArray(parsed) ? parsed : parsed.books;
+        if (!Array.isArray(booksArray)) throw new Error("Pelê paşvekişandinê nederbasdar e");
+
+        if (!Array.isArray(parsed) && parsed.shelfConfig) {
+          const restoredCfg = normalizeShelfConfig(parsed.shelfConfig);
+          cachedShelfConfig = restoredCfg;
+          localStorage.setItem("deriki_shelf_config", JSON.stringify(restoredCfg));
+          await dbSaveSetting("shelf_config", restoredCfg);
+        }
+        if (!Array.isArray(parsed) && parsed.googleApiKey) {
+          cachedGoogleApiKey = parsed.googleApiKey;
+          localStorage.setItem("deriki_google_books_api_key", parsed.googleApiKey);
+          await dbSaveSetting("google_api_key", parsed.googleApiKey);
+        }
+
+        for (const b of booksArray) {
+          if (!b.id) b.id = "rest-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+          await dbPut(b);
+        }
+        allBooks = await dbGetAll();
+        populateShelfDropdowns();
+        updateApiHeaderBadge();
+        updateStats();
+        renderBooks();
+        closeModal("backupModal");
+        showToast(currentUiLang === "ku"
+          ? `${booksArray.length} berhem û mîhengên refan ji paşvekişandinê hatin vegerandin.`
+          : `${booksArray.length} eser ve raf ayarları tam yedekten geri yüklendi.`);
+      } catch (err) {
+        alert((currentUiLang === "ku" ? "Pelê paşvekişandinê nehat xwendin: " : "Yedek dosyası okunamadı: ") + err.message);
+      }
+      event.target.value = "";
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  async function clearAllBooks() {
+    if (!confirm(t("confirmClearAll"))) return;
+    await dbClear();
+    localStorage.setItem("deriki_seeded", "1");
+    await dbSaveSetting("seeded", "1");
+    allBooks = [];
+    populateShelfDropdowns();
+    updateStats();
+    renderBooks();
+    closeModal("backupModal");
+    showToast(currentUiLang === "ku" ? "Hemû tomar hatin paqijkirin." : "Tüm kayıtlar temizlendi.");
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 3200);
+  }
+
+  // --- Destpêkirin ---
+  window.addEventListener("DOMContentLoaded", async () => {
+    await openDatabase();
+    await seedIfEmpty();
+    allBooks = await dbGetAll();
+    await initPersistentSettings();
+    applyUiLanguage();
+    updateStats();
+    ["shelfPrefixInput", "startShelfNumInput", "padDigitsInput"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", updateShelfPreviewExample);
+    });
+  });
+</script>
+</body>
+</html>
